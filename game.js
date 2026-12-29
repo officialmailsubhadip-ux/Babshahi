@@ -5,9 +5,82 @@
   const GO_SALARY = 1500;
   const JAIL_FINE = 500;
   const CLUB_FEE = 500;
+  const JAMAI_ADOR_BONUS = 500;
+  const TOTO_FEE = 300;
+  const LOTTERY_BET = 500;
+  const LOTTERY_WIN = 2500;
+  const LOAN_AMOUNT = 3000;
+  const LOAN_INTEREST = 300;
+  const MISSION_REWARD = 3000;
+  const QUICK_MODE_ROUNDS = 20;
+  const BOT_CASH_RESERVE = 2000;
   const ROOM_PREFIX = 'babshahi-bn-room-';
   const SAVE_KEY = 'babshahi_save_v3';
   const LB_KEY = 'babshahi_lb_v3';
+
+  const MISSIONS = [
+    { id: 'wb_all', title: 'বাংলার সম্রাট', desc: 'পশ্চিমবঙ্গের সব ৩টি শহর (শিলিগুড়ি, দার্জিলিং, কলকাতা) কিনুন।' },
+    { id: 'two_groups', title: 'মনোপলি মাস্টার', desc: 'যে কোনো ২টি সম্পূর্ণ রঙের গ্রুপ দখল করুন।' },
+    { id: 'eight_props', title: 'জমিদার', desc: 'মোট ৮টি প্রপার্টি মালিকানাধীন করুন।' },
+    { id: 'transport_trio', title: 'ভ্রমণ রাজা', desc: '২টি রেলওয়ে ও বিমানবন্দর — এই ৩টিই কিনুন।' },
+    { id: 'metro_trio', title: 'মেট্রো সম্রাট', desc: 'দিল্লি, মুম্বাই ও কলকাতা (রাজকীয় নীল গ্রুপ) দখল করুন।' },
+    { id: 'cash_rich', title: 'ধনকুবের', desc: 'হাতে একসাথে ₹20,000 নগদ টাকা জমা করুন।' }
+  ];
+  function dealMissions(count) {
+    const pool = MISSIONS.slice();
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    return Array.from({ length: count }, (_, i) => {
+      const m = pool[i % pool.length];
+      return { id: m.id, title: m.title, desc: m.desc, done: false };
+    });
+  }
+  function teamLabel(team) {
+    return team === 'A' ? 'দল ক' : (team === 'B' ? 'দল খ' : '');
+  }
+
+  const POWER_CARD_DEFS = {
+    rentFree: { key: 'rentFree', icon: '🛡️', name: 'ভাড়া মাফ', desc: 'একবার যে কোনো ভাড়া সম্পূর্ণ মাফ করুন।' },
+    reroll:   { key: 'reroll',   icon: '🔄', name: 'আবার ডাইস', desc: 'গুটি চলার আগে ছক্কা পুনরায় চালুন।' },
+    cityLock: { key: 'cityLock', icon: '🔒', name: 'শহর লক',   desc: 'প্রতিপক্ষের ১টি শহর ২ রাউন্ড ভাড়ামুক্ত রাখুন।' }
+  };
+  function dealPowerCards() {
+    const pool = ['rentFree', 'reroll', 'cityLock'];
+    const copy = pool.slice();
+    const out = [];
+    for (let i = 0; i < 2; i++) {
+      const idx = Math.floor(Math.random() * copy.length);
+      out.push(copy.splice(idx, 1)[0]);
+    }
+    return out;
+  }
+
+  function defaultFeatures() {
+    return {
+      pujoOffer: true, bandh: true, jailFreeze: true, jamaiAdor: true,
+      powerCards: true, totoRide: true, daradari: true, clubLottery: true,
+      mahajonLoan: true, secretMission: true, teamMode: false,
+      quickMode: false
+    };
+  }
+  function readSetupFeatures(prefix) {
+    return {
+      pujoOffer: Boolean(document.getElementById(`ft-${prefix}-pujo`)?.checked),
+      bandh: Boolean(document.getElementById(`ft-${prefix}-bandh`)?.checked),
+      jailFreeze: Boolean(document.getElementById(`ft-${prefix}-jailfreeze`)?.checked),
+      jamaiAdor: Boolean(document.getElementById(`ft-${prefix}-jamai`)?.checked),
+      powerCards: Boolean(document.getElementById(`ft-${prefix}-powercards`)?.checked),
+      totoRide: Boolean(document.getElementById(`ft-${prefix}-toto`)?.checked),
+      daradari: Boolean(document.getElementById(`ft-${prefix}-daradari`)?.checked),
+      clubLottery: Boolean(document.getElementById(`ft-${prefix}-clublottery`)?.checked),
+      mahajonLoan: Boolean(document.getElementById(`ft-${prefix}-loan`)?.checked),
+      secretMission: Boolean(document.getElementById(`ft-${prefix}-mission`)?.checked),
+      teamMode: Boolean(document.getElementById(`ft-${prefix}-team`)?.checked),
+      quickMode: Boolean(document.getElementById(`ft-${prefix}-quick`)?.checked)
+    };
+  }
 
   const PLAYER_COLORS = ['#e53935', '#1565c0', '#1b8a49', '#ef8c00'];
   const PLAYER_BADGES = ['🚗', '💎', '👑', '🚀'];
@@ -37,7 +110,7 @@
     { id: 1,  type: 'city',    name: 'শিলিগুড়ি',       state: 'পশ্চিমবঙ্গ',        group: 'brown',  img: 'siliguri',    price: 1200, rents: [100, 350, 750, 1200, 1900], houseCost: 600 },
     { id: 2,  type: 'chest',   name: 'কমিউনিটি চেস্ট',  state: 'ভাগ্য কার্ড',       img: 'chest' },
     { id: 3,  type: 'city',    name: 'দার্জিলিং',       state: 'পশ্চিমবঙ্গ',        group: 'brown',  img: 'darjeeling',  price: 1400, rents: [120, 420, 880, 1400, 2200], houseCost: 600 },
-    { id: 4,  type: 'tax',     name: 'আয়কর',          state: '₹1,000 বা 10%',   img: 'tax', amount: 1000 },
+    { id: 4,  type: 'tax',     name: 'আয়কর',          state: 'সম্পদ অনুযায়ী কর', img: 'tax', baseTax: 250, perProp: 150, perHouse: 100 },
     { id: 5,  type: 'rail',    name: 'ইস্টার্ন রেলওয়ে', state: 'রেলপথ',           img: 'rail', price: 2000, rents: [300, 650, 1200] },
     { id: 6,  type: 'city',    name: 'পাটনা',          state: 'বিহার',            group: 'sky',    img: 'patna',       price: 1600, rents: [140, 480, 960, 1600, 2500], houseCost: 700 },
     { id: 7,  type: 'chance',  name: 'চান্স',           state: 'সুযোগ কার্ড',      img: 'chance' },
@@ -68,7 +141,7 @@
     { id: 29, type: 'utility', name: 'জল সরবরাহ',       state: 'ইউটিলিটি',         img: 'water', price: 1500 },
     { id: 30, type: 'city',    name: 'বেঙ্গালুরু',       state: 'কর্ণাটক',          group: 'green',  img: 'bengaluru',   price: 3600, rents: [400, 1260, 2500, 3850, 5700], houseCost: 1600 },
     { id: 31, type: 'city',    name: 'চেন্নাই',          state: 'তামিলনাড়ু',        group: 'green',  img: 'chennai',     price: 3800, rents: [420, 1340, 2650, 4100, 6000], houseCost: 1600 },
-    { id: 32, type: 'tax',     name: 'সম্পদ কর',        state: '₹1,000 দিন',      img: 'tax', amount: 1000 },
+    { id: 32, type: 'tax',     name: 'সম্পদ কর',        state: 'সম্পদ অনুযায়ী কর', img: 'tax', baseTax: 300, perProp: 250, perHouse: 150 },
     { id: 33, type: 'city',    name: 'দিল্লি',           state: 'রাজধানী',          group: 'royal',  img: 'delhi',       price: 4200, rents: [480, 1500, 2950, 4600, 6800], houseCost: 1800 },
     { id: 34, type: 'city',    name: 'মুম্বাই',          state: 'মহারাষ্ট্র',        group: 'royal',  img: 'mumbai',      price: 4500, rents: [520, 1650, 3200, 5000, 7400], houseCost: 1800 },
     { id: 35, type: 'city',    name: 'কলকাতা',          state: 'পশ্চিমবঙ্গ',        group: 'royal',  img: 'kolkata',     price: 4800, rents: [560, 1800, 3500, 5400, 8000], houseCost: 1800 }
@@ -280,8 +353,12 @@
     btnInstallApp: document.getElementById('btn-install-app'),
 
     btnHome: document.getElementById('btn-home'),
+    roundPill: document.getElementById('round-pill'),
     timerPill: document.getElementById('timer-pill'),
     onlineBadge: document.getElementById('online-badge'),
+    btnPowerCards: document.getElementById('btn-power-cards'),
+    powerBadge: document.getElementById('power-badge'),
+    btnExtraPanel: document.getElementById('btn-extra-panel'),
     btnTradeDesk: document.getElementById('btn-trade-desk'),
     btnMyProps: document.getElementById('btn-my-props'),
     btnOpenRules: document.getElementById('btn-open-rules'),
@@ -293,6 +370,7 @@
     board: document.getElementById('board'),
     floatLayer: document.getElementById('float-layer'),
     clubPot: document.getElementById('club-pot'),
+    eventBanners: document.getElementById('event-banners'),
     turnBanner: document.getElementById('turn-banner'),
     die1: document.getElementById('die-1'),
     die2: document.getElementById('die-2'),
@@ -380,7 +458,54 @@
     winnerDesc: document.getElementById('winner-desc'),
     statsTableWrap: document.getElementById('stats-table-wrap'),
     btnPlayAgain: document.getElementById('btn-play-again'),
-    btnWinnerHome: document.getElementById('btn-winner-home')
+    btnWinnerHome: document.getElementById('btn-winner-home'),
+
+    premoveModal: document.getElementById('premove-modal'),
+    premoveDesc: document.getElementById('premove-desc'),
+    btnPremoveGo: document.getElementById('btn-premove-go'),
+    btnPremoveReroll: document.getElementById('btn-premove-reroll'),
+
+    totoModal: document.getElementById('toto-modal'),
+    totoDesc: document.getElementById('toto-desc'),
+    btnTotoBack: document.getElementById('btn-toto-back'),
+    btnTotoFwd: document.getElementById('btn-toto-fwd'),
+    btnTotoStay: document.getElementById('btn-toto-stay'),
+
+    rentModal: document.getElementById('rent-modal'),
+    rentArt: document.getElementById('rent-art'),
+    rentRibbon: document.getElementById('rent-ribbon'),
+    rentHeader: document.getElementById('rent-header'),
+    rentState: document.getElementById('rent-state'),
+    rentSummary: document.getElementById('rent-summary'),
+    rentDuelBox: document.getElementById('rent-duel-box'),
+    btnRentPay: document.getElementById('btn-rent-pay'),
+    btnRentBargain: document.getElementById('btn-rent-bargain'),
+    btnRentWaive: document.getElementById('btn-rent-waive'),
+
+    lotteryModal: document.getElementById('lottery-modal'),
+    lotteryResult: document.getElementById('lottery-result'),
+    btnLotteryPlay: document.getElementById('btn-lottery-play'),
+    btnLotterySkip: document.getElementById('btn-lottery-skip'),
+
+    powerModal: document.getElementById('power-modal'),
+    btnClosePower: document.getElementById('btn-close-power'),
+    powerOwnerLine: document.getElementById('power-owner-line'),
+    powerList: document.getElementById('power-list'),
+    lockPickerWrap: document.getElementById('lock-picker-wrap'),
+    lockPickerList: document.getElementById('lock-picker-list'),
+
+    bankModal: document.getElementById('bank-modal'),
+    btnCloseBank: document.getElementById('btn-close-bank'),
+    bankOwnerLine: document.getElementById('bank-owner-line'),
+    loanSection: document.getElementById('loan-section'),
+    loanStatus: document.getElementById('loan-status'),
+    btnLoanBorrow: document.getElementById('btn-loan-borrow'),
+    btnLoanRepay: document.getElementById('btn-loan-repay'),
+    missionSection: document.getElementById('mission-section'),
+    missionCover: document.getElementById('mission-cover'),
+    missionCoverName: document.getElementById('mission-cover-name'),
+    btnMissionReveal: document.getElementById('btn-mission-reveal'),
+    missionContent: document.getElementById('mission-content')
   };
 
   // --- থিম, শব্দ ও কণ্ঠ টগল ---
@@ -414,8 +539,8 @@
   el.btnVoiceLobby.addEventListener('click', toggleVoice);
   el.btnVoiceGame.addEventListener('click', toggleVoice);
 
-  // --- ৬-ধাপের অ্যানিমেটেড নিয়মাবলী ---
-  const TOUR_COUNT = 6;
+  // --- অ্যানিমেটেড নিয়মাবলী (ডাইনামিক স্লাইড সংখ্যা) ---
+  const TOUR_COUNT = el.tourTrack.children.length;
   let tourIndex = 0, tourCallback = null, tourTouchX = null;
   for (let i = 0; i < TOUR_COUNT; i++) {
     const dot = document.createElement('button');
@@ -472,18 +597,242 @@
   let lastCash = {};
   let timerInterval = null;
 
+  function normalizeGameState(g) {
+    if (!g || typeof g !== 'object') return g;
+    g.features = Object.assign({
+      pujoOffer: false, bandh: false, jailFreeze: false, jamaiAdor: false,
+      powerCards: false, totoRide: false, daradari: false, clubLottery: false,
+      mahajonLoan: false, secretMission: false, teamMode: false,
+      quickMode: false
+    }, g.features || {});
+    if (typeof g.round !== 'number' || g.round < 1) g.round = 1;
+    if (!Array.isArray(g.turnsCompletedInRound)) g.turnsCompletedInRound = [];
+    if (!g.pujoOffer || typeof g.pujoOffer.tileId !== 'number') g.pujoOffer = null;
+    if (!g.bandh || typeof g.bandh.state !== 'string') g.bandh = null;
+    if (!g.lockedCities || typeof g.lockedCities !== 'object') g.lockedCities = {};
+    if (typeof g.startSalaryPaidThisTurn !== 'boolean') g.startSalaryPaidThisTurn = false;
+    if (typeof g.bargainUsedThisTurn !== 'boolean') g.bargainUsedThisTurn = false;
+    if (!g.pendingMove) g.pendingMove = null;
+    if (!g.pendingToto) g.pendingToto = null;
+    if (!g.pendingRent) g.pendingRent = null;
+    if (!g.pendingLottery) g.pendingLottery = null;
+    if (typeof g.winningTeam !== 'string') g.winningTeam = null;
+    if (typeof g.winReason !== 'string') g.winReason = '';
+    if (!Array.isArray(g.logs)) g.logs = [];
+    if (Array.isArray(g.players)) {
+      g.players.forEach((p, idx) => {
+        if (typeof p.loan !== 'number') p.loan = 0;
+        if (!Array.isArray(p.powerCards)) p.powerCards = [];
+        if (!p.mission) p.mission = null;
+        if (g.features.teamMode && !p.team) p.team = idx < 2 ? 'A' : 'B';
+        if (!p.stats) p.stats = { rentCollected: 0, rentPaid: 0, jailVisits: 0, propsBought: 0, maxCash: p.cash || STARTING_CASH };
+      });
+    }
+    return g;
+  }
+
+  function isTeammate(aId, bId, g = game) {
+    if (!g?.features?.teamMode || aId === bId) return false;
+    const pa = g.players[aId], pb = g.players[bId];
+    return Boolean(pa && pb && pa.team && pa.team === pb.team);
+  }
+  function teamNetWorth(team, g = game) {
+    return g.players.filter((p) => p.team === team && !p.bankrupt).reduce((sum, p) => sum + calcNetWorth(p.id), 0);
+  }
+  function isMissionComplete(p) {
+    if (!p?.mission || p.mission.done) return false;
+    const owned = TILES.filter((t) => isBuyable(t) && game.props[t.id].owner === p.id);
+    const ownedIds = new Set(owned.map((t) => t.id));
+    switch (p.mission.id) {
+      case 'wb_all': return ownedIds.has(1) && ownedIds.has(3) && ownedIds.has(35);
+      case 'two_groups': {
+        const groups = Object.keys(GROUP_COLORS);
+        return groups.filter((gr) => ownsFullGroup(p.id, gr)).length >= 2;
+      }
+      case 'eight_props': return owned.length >= 8;
+      case 'transport_trio': return ownedIds.has(5) && ownedIds.has(23) && ownedIds.has(15);
+      case 'metro_trio': return ownedIds.has(33) && ownedIds.has(34) && ownedIds.has(35);
+      case 'cash_rich': return p.cash >= 20000;
+      default: return false;
+    }
+  }
+  function checkSecretMissions() {
+    if (!game || !game.features?.secretMission || game.winner !== null) return;
+    game.players.forEach((p) => {
+      if (p.bankrupt || !p.mission || p.mission.done) return;
+      if (isMissionComplete(p)) {
+        p.mission.done = true;
+        changeCash(p.id, MISSION_REWARD, false);
+        fireConfetti(65); sfx.win();
+        const msg = `🎯 ${p.name} গোপন মিশন “${p.mission.title}” পূরণ করে ₹${MISSION_REWARD} জিতলেন!`;
+        addLog(msg);
+        showToast(msg, 3400);
+        speakBn(`${p.name} গোপন মিশন পূরণ করে তিন হাজার টাকা জিতলেন!`);
+      }
+    });
+  }
+
+  function isCityLocked(tile, g = game) {
+    return Boolean(g && g.features?.powerCards && g.lockedCities && g.lockedCities[tile.id] > 0);
+  }
+  function hasPowerCard(player, cardKey) {
+    return Boolean(game?.features?.powerCards && player && Array.isArray(player.powerCards) && player.powerCards.includes(cardKey));
+  }
+  function consumePowerCard(player, cardKey) {
+    if (!player || !Array.isArray(player.powerCards)) return false;
+    const idx = player.powerCards.indexOf(cardKey);
+    if (idx === -1) return false;
+    player.powerCards.splice(idx, 1);
+    return true;
+  }
+
+  function isTileBandh(tile, g = game) {
+    return Boolean(g && g.features?.bandh && g.bandh && tile.type === 'city' && tile.state === g.bandh.state);
+  }
+  function isTilePujo(tile, g = game) {
+    return Boolean(g && g.features?.pujoOffer && g.pujoOffer && g.pujoOffer.tileId === tile.id);
+  }
+  function isOwnerJailFrozen(propState, g = game) {
+    return Boolean(g && g.features?.jailFreeze && propState && propState.owner !== null && g.players[propState.owner]?.inJail);
+  }
+
+  // মোট সম্পদ সূত্র: নগদ + প্রপার্টির দাম (বন্ধক হলে অর্ধেক) + বাড়ি/হোটেলের খরচ - ঋণ
   function calcNetWorth(pIdx) {
     const p = game.players[pIdx];
-    let total = p.cash;
+    let total = p.cash - (p.loan || 0);
     Object.keys(game.props).forEach((tid) => {
       const pr = game.props[tid];
       if (pr.owner === pIdx) {
         const tile = TILES[Number(tid)];
         total += pr.mortgaged ? Math.floor(tile.price * 0.5) : tile.price;
-        if (tile.houseCost && pr.houses > 0) total += pr.houses * Math.floor(tile.houseCost * 0.5);
+        if (tile.houseCost && pr.houses > 0) total += pr.houses * tile.houseCost;
       }
     });
     return total;
+  }
+
+  function finishByNetWorth(reasonPrefix) {
+    stopMatchTimer();
+    if (!game || game.winner !== null) return;
+    const alive = game.players.filter((p) => !p.bankrupt);
+    if (alive.length === 0) return;
+
+    if (game.features?.teamMode) {
+      const nwA = teamNetWorth('A');
+      const nwB = teamNetWorth('B');
+      const winTeam = nwA >= nwB ? 'A' : 'B';
+      const winNW = Math.max(nwA, nwB);
+      const leader = game.players.find((p) => p.team === winTeam && !p.bankrupt) || alive[0];
+      game.winningTeam = winTeam;
+      game.winner = leader.id;
+      game.winReason = `${reasonPrefix} ${teamLabel(winTeam)} বিজয়ী! (দল ক: ₹${nwA.toLocaleString('en-IN')} · দল খ: ₹${nwB.toLocaleString('en-IN')})`;
+      addLog(`🏆 ${game.winReason}`);
+      speakBn(`${reasonPrefix} ${teamLabel(winTeam)} বিজয়ী!`);
+      sfx.win(); haptic([80, 50, 120]); fireConfetti(140);
+      recordLeaderboard(leader); clearLocalSave(); syncAll(); return;
+    }
+
+    alive.sort((a, b) => {
+      const diff = calcNetWorth(b.id) - calcNetWorth(a.id);
+      if (diff !== 0) return diff;
+      if (b.cash !== a.cash) return b.cash - a.cash;
+      const aProps = Object.values(game.props).filter((pr) => pr.owner === a.id).length;
+      const bProps = Object.values(game.props).filter((pr) => pr.owner === b.id).length;
+      return bProps - aProps;
+    });
+    const winner = alive[0];
+    const nw = calcNetWorth(winner.id);
+    game.winner = winner.id;
+    game.winReason = `${reasonPrefix} সর্বোচ্চ মোট সম্পদ ₹${nw.toLocaleString('en-IN')}`;
+    addLog(`${reasonPrefix} ${winner.name} মোট ₹${nw.toLocaleString('en-IN')} সম্পদ নিয়ে বিজয়ী!`);
+    speakBn(`${reasonPrefix} ${winner.name} বিজয়ী!`);
+    sfx.win();
+    haptic([80, 50, 120]);
+    fireConfetti(140);
+    recordLeaderboard(winner);
+    clearLocalSave();
+    syncAll();
+  }
+
+  function finishByTimer() {
+    finishByNetWorth('⏱️ সময় শেষ!');
+  }
+
+  function onRoundEnd(completedRound) {
+    // ২০ রাউন্ড দ্রুত ম্যাচ চেক
+    if (game.features.quickMode && completedRound >= QUICK_MODE_ROUNDS) {
+      finishByNetWorth(`⚡ ${toBnNum(QUICK_MODE_ROUNDS)} রাউন্ড শেষ!`);
+      return true;
+    }
+
+    // চলমান পুজো অফার ও বন্ধ-এর মেয়াদ কমানো
+    if (game.pujoOffer) {
+      game.pujoOffer.roundsLeft -= 1;
+      if (game.pujoOffer.roundsLeft <= 0) {
+        const oldTile = TILES[game.pujoOffer.tileId];
+        addLog(`🪔 ${oldTile?.name || 'শহর'}-এর পুজো অফার শেষ হয়েছে।`);
+        game.pujoOffer = null;
+      }
+    }
+    if (game.bandh) {
+      game.bandh.roundsLeft -= 1;
+      if (game.bandh.roundsLeft <= 0) {
+        addLog(`✅ ${game.bandh.state} রাজ্যের বন্ধ উঠে গেছে।`);
+        game.bandh = null;
+      }
+    }
+    // শহর লক মেয়াদ কমানো (২ রাউন্ড)
+    if (game.lockedCities) {
+      Object.keys(game.lockedCities).forEach((tid) => {
+        game.lockedCities[tid] -= 1;
+        if (game.lockedCities[tid] <= 0) {
+          addLog(`🔓 ${TILES[Number(tid)]?.name || 'শহর'} আনলক হয়েছে!`);
+          delete game.lockedCities[tid];
+        }
+      });
+    }
+
+    // প্রতি ৫ রাউন্ডে ১টি র‍্যান্ডম শহরে ২ রাউন্ডের পুজো অফার (২× ভাড়া)
+    if (game.features.pujoOffer && completedRound % 5 === 0) {
+      const cities = TILES.filter((t) => t.type === 'city');
+      const pick = cities[Math.floor(Math.random() * cities.length)];
+      game.pujoOffer = { tileId: pick.id, roundsLeft: 2 };
+      const msg = `🪔 পুজো অফার! আগামী ২ রাউন্ড ${pick.name} শহরে ২× ভাড়া!`;
+      addLog(msg);
+      showToast(msg, 3400);
+      speakBn(`পুজো অফার! আগামী ২ রাউন্ড ${pick.name} শহরে দ্বিগুণ ভাড়া!`);
+      sfx.buy();
+    }
+
+    // প্রতি ৭ রাউন্ডে ১টি র‍্যান্ডম রাজ্যে ১ রাউন্ডের বন্ধ (ভাড়া বন্ধ, পুজো অফারের ওপর প্রাধান্য)
+    if (game.features.bandh && completedRound % 7 === 0) {
+      const states = [...new Set(TILES.filter((t) => t.type === 'city').map((t) => t.state))];
+      const st = states[Math.floor(Math.random() * states.length)];
+      game.bandh = { state: st, roundsLeft: 1 };
+      const pujoTile = game.pujoOffer ? TILES[game.pujoOffer.tileId] : null;
+      const overrideNote = pujoTile && pujoTile.state === st ? ` (${pujoTile.name}-এর পুজো অফারও স্থগিত!)` : '';
+      const msg = `🚫 বন্ধ! আগামী ১ রাউন্ড ${st} রাজ্যে কোনো ভাড়া নেওয়া হবে না!${overrideNote}`;
+      addLog(msg);
+      showToast(msg, 3600);
+      speakBn(`বন্ধ ঘোষণা! আগামী ১ রাউন্ড ${st} রাজ্যে কোনো ভাড়া নেই!`);
+      sfx.jail();
+    }
+    return false;
+  }
+
+  function markTurnFinishedAndAdvanceRound(finishedPlayerId) {
+    if (!game || game.winner !== null) return false;
+    if (!game.turnsCompletedInRound.includes(finishedPlayerId)) {
+      game.turnsCompletedInRound.push(finishedPlayerId);
+    }
+    const aliveIds = game.players.filter((p) => !p.bankrupt).map((p) => p.id);
+    if (aliveIds.length >= 2 && aliveIds.every((id) => game.turnsCompletedInRound.includes(id))) {
+      const completedRound = game.round;
+      game.round += 1;
+      game.turnsCompletedInRound = [];
+      return onRoundEnd(completedRound);
+    }
+    return false;
   }
 
   function stopMatchTimer() {
@@ -514,26 +863,6 @@
     }
     updateTimerPill();
     timerInterval = setInterval(updateTimerPill, 1000);
-  }
-
-  function finishByTimer() {
-    stopMatchTimer();
-    if (!game || game.winner !== null) return;
-    const alive = game.players.filter((p) => !p.bankrupt);
-    if (alive.length === 0) return;
-    alive.sort((a, b) => calcNetWorth(b.id) - calcNetWorth(a.id));
-    const winner = alive[0];
-    const nw = calcNetWorth(winner.id);
-    game.winner = winner.id;
-    game.winReason = `⏱️ সময় শেষ! সর্বোচ্চ মোট সম্পদ ₹${nw.toLocaleString('en-IN')}`;
-    addLog(`⏱️ সময় শেষ! ${winner.name} মোট ₹${nw.toLocaleString('en-IN')} সম্পদ নিয়ে বিজয়ী!`);
-    speakBn(`সময় শেষ! ${winner.name} বিজয়ী!`);
-    sfx.win();
-    haptic([80, 50, 120]);
-    fireConfetti(140);
-    recordLeaderboard(winner);
-    clearLocalSave();
-    syncAll();
   }
 
   // --- অটো-সেভ ও লিডারবোর্ড ---
@@ -582,15 +911,18 @@
 
   // --- লবি প্লেয়ার সেটআপ ---
   function renderPlayerSetup() {
+    const teamOn = Boolean(document.getElementById('ft-local-team')?.checked);
+    if (teamOn && Number(el.playerCount.value) !== 4) el.playerCount.value = '4';
     const n = Number(el.playerCount.value);
-    const defaultNames = ['রাহুল', 'প্রিয়া', 'অমিত', 'সুমনা'];
+    const defaultNames = ['suvodip', 'Tota pakhi', 'Soumi', 'Rahul'];
     el.playerSetupList.innerHTML = '';
     for (let i = 0; i < n; i++) {
       const row = document.createElement('div');
       row.className = 'p-setup-row';
+      const tBadge = teamOn ? `<span class="team-pill team-${i < 2 ? 'A' : 'B'}">${i < 2 ? 'দল ক' : 'দল খ'}</span>` : '';
       row.innerHTML = `
         <span class="p-pawn-pill" style="background:${PLAYER_COLORS[i]}">${PLAYER_BADGES[i]}</span>
-        <input type="text" maxlength="14" value="${defaultNames[i]}" data-pidx="${i}" class="p-name-in" />
+        <div style="display:flex;align-items:center;gap:4px"><input type="text" maxlength="14" value="${defaultNames[i]}" data-pidx="${i}" class="p-name-in" style="width:100%" />${tBadge}</div>
         <select data-pidx="${i}" class="p-type-in">
           <option value="human" ${i === 0 ? 'selected' : ''}>মানুষ</option>
           <option value="bot" ${i > 0 ? 'selected' : ''}>AI বট</option>
@@ -601,6 +933,10 @@
   }
   renderPlayerSetup();
   el.playerCount.addEventListener('change', renderPlayerSetup);
+  document.getElementById('ft-local-team')?.addEventListener('change', renderPlayerSetup);
+  document.getElementById('ft-online-team')?.addEventListener('change', () => {
+    if (!el.waitingModal.classList.contains('hidden')) renderWaitingList();
+  });
 
   el.tabLocal.addEventListener('click', () => {
     el.tabLocal.classList.add('active'); el.tabOnline.classList.remove('active');
@@ -690,34 +1026,57 @@
   }
   drawDie(el.die1, 1); drawDie(el.die2, 1);
 
-  function createGameState(playersConfig, timerMinutes = 0) {
+  function createGameState(playersConfig, timerMinutes = 0, features = null) {
     const props = {};
     TILES.forEach((t) => { if (isBuyable(t)) props[t.id] = { owner: null, houses: 0, mortgaged: false }; });
     lastCash = {};
     playersConfig.forEach((_, i) => (lastCash[i] = STARTING_CASH));
     const mins = Number(timerMinutes) || 0;
+    const feats = Object.assign(defaultFeatures(), features || {});
+    if (feats.teamMode && playersConfig.length !== 4) feats.teamMode = false;
+    const dealtMissions = feats.secretMission ? dealMissions(playersConfig.length) : [];
+    const startTags = [];
+    if (feats.teamMode) startTags.push('টিম মোড (২ বনাম ২)');
+    if (feats.quickMode) startTags.push(`দ্রুত ম্যাচ (${toBnNum(QUICK_MODE_ROUNDS)} রাউন্ড)`);
+    if (mins > 0) startTags.push(`${toBnNum(mins)} মিনিট টাইমার`);
     return {
       players: playersConfig.map((p, i) => ({
         id: i, name: p.name, isBot: !!p.isBot,
         color: PLAYER_COLORS[i], badge: PLAYER_BADGES[i],
-        cash: STARTING_CASH, pos: 0,
+        team: feats.teamMode ? (i < 2 ? 'A' : 'B') : null,
+        cash: STARTING_CASH, pos: 0, loan: 0,
+        powerCards: feats.powerCards ? dealPowerCards() : [],
+        mission: feats.secretMission ? dealtMissions[i] : null,
         inJail: false, jailTurns: 0, jailCards: 0, bankrupt: false,
         stats: { rentCollected: 0, rentPaid: 0, jailVisits: 0, propsBought: 0, maxCash: STARTING_CASH }
       })),
       props,
+      features: feats,
+      round: 1,
+      turnsCompletedInRound: [],
+      pujoOffer: null,
+      bandh: null,
+      lockedCities: {},
+      startSalaryPaidThisTurn: false,
+      bargainUsedThisTurn: false,
       turn: 0,
-      phase: 'roll', // 'roll' | 'buy' | 'auction' | 'card' | 'trade' | 'end'
+      phase: 'roll', // 'roll' | 'premove' | 'toto' | 'buy' | 'rent' | 'clubLottery' | 'auction' | 'card' | 'trade' | 'end'
       dice: [1, 1],
       doubles: 0,
       clubPot: 0,
       pendingTileId: null,
+      pendingMove: null,
+      pendingToto: null,
+      pendingRent: null,
+      pendingLottery: null,
       auction: null,
       pendingTrade: null,
       timerMinutes: mins,
       timerEndAt: mins > 0 ? Date.now() + mins * 60 * 1000 : null,
+      winningTeam: null,
       winReason: '',
       winner: null,
-      logs: [mins > 0 ? `দ্রুত ম্যাচ শুরু (${toBnNum(mins)} মিনিট)! সবাই ₹15,000 নিয়ে প্রস্তুত।` : 'খেলা শুরু হয়েছে! সবাই ₹15,000 নিয়ে প্রস্তুত।']
+      logs: [startTags.length ? `${startTags.join(' · ')} শুরু! সবাই ₹15,000 নিয়ে প্রস্তুত।` : 'খেলা শুরু হয়েছে! সবাই ₹15,000 নিয়ে প্রস্তুত।']
     };
   }
 
@@ -725,25 +1084,39 @@
     if (!group) return false;
     return TILES.filter((t) => t.group === group).every((t) => game.props[t.id].owner === pIdx && !game.props[t.id].mortgaged);
   }
+  function calcProgressiveTax(tile, pIdx) {
+    const owned = TILES.filter((t) => isBuyable(t) && game.props[t.id].owner === pIdx);
+    const propCount = owned.length;
+    const houseCount = owned.reduce((sum, t) => sum + (game.props[t.id].houses || 0), 0);
+    const base = tile.baseTax ?? 250;
+    const perProp = tile.perProp ?? 150;
+    const perHouse = tile.perHouse ?? 100;
+    const total = base + propCount * perProp + houseCount * perHouse;
+    return { base, propCount, houseCount, perProp, perHouse, total };
+  }
+
   function calcRent(tile, propState, diceSum) {
     if (!propState || propState.owner === null || propState.mortgaged) return 0;
+    if (isOwnerJailFrozen(propState)) return 0;
+    if (isTileBandh(tile)) return 0; // বন্ধ সবসময় পুজো অফারের ওপর প্রাধান্য পায়
+    if (isCityLocked(tile)) return 0; // শহর লক থাকলে ভাড়া বন্ধ
     const owner = propState.owner;
+    let rent = 0;
     if (tile.type === 'city') {
       const h = propState.houses;
-      let rent = tile.rents[h] || tile.rents[0];
+      rent = tile.rents[h] || tile.rents[0];
       if (h === 0 && ownsFullGroup(owner, tile.group)) rent = Math.round(rent * 1.5);
-      return rent;
-    }
-    if (tile.type === 'rail') {
+    } else if (tile.type === 'rail') {
       const cnt = TILES.filter((t) => t.type === 'rail' && game.props[t.id].owner === owner).length;
-      return tile.rents[Math.min(cnt - 1, tile.rents.length - 1)] || 300;
-    }
-    if (tile.type === 'air') return tile.rents[0];
-    if (tile.type === 'utility') {
+      rent = tile.rents[Math.min(cnt - 1, tile.rents.length - 1)] || 300;
+    } else if (tile.type === 'air') {
+      rent = tile.rents[0];
+    } else if (tile.type === 'utility') {
       const cnt = TILES.filter((t) => t.type === 'utility' && game.props[t.id].owner === owner).length;
-      return diceSum * (cnt >= 2 ? 120 : 60);
+      rent = diceSum * (cnt >= 2 ? 120 : 60);
     }
-    return 0;
+    if (rent > 0 && isTilePujo(tile)) rent *= 2;
+    return rent;
   }
 
   function changeCash(pIdx, delta, notifyFloat = true) {
@@ -781,6 +1154,20 @@
 
   function checkWinner() {
     const alive = game.players.filter((p) => !p.bankrupt);
+    if (game.features?.teamMode) {
+      const teamsAlive = [...new Set(alive.map((p) => p.team))];
+      if (teamsAlive.length === 1) {
+        const winTeam = teamsAlive[0];
+        game.winningTeam = winTeam;
+        game.winner = alive[0].id;
+        game.winReason = `🛡️ প্রতিপক্ষ দল দেউলিয়া! ${teamLabel(winTeam)} বিজয়ী!`;
+        addLog(`🏆 ${game.winReason}`);
+        speakBn(`অভিনন্দন! ${teamLabel(winTeam)} এই খেলার বিজয়ী!`);
+        sfx.win(); haptic([80, 50, 120]); fireConfetti(140);
+        recordLeaderboard(alive[0]); clearLocalSave(); syncAll();
+      }
+      return;
+    }
     if (alive.length === 1) {
       game.winner = alive[0].id;
       addLog(`🏆 ${alive[0].name} এই খেলার বিজয়ী!`);
@@ -837,25 +1224,77 @@
           syncAll(); maybeBotAct(); return;
         }
       }
-    } else if (isDouble) {
-      game.doubles += 1;
-      if (game.doubles >= 3) {
-        sendToJail(p.id, 'পরপর ৩ বার ডাবল পড়ায় সোজা জেলে!');
-        game.doubles = 0; game.phase = 'end'; busy = false;
-        syncAll(); maybeBotAct(); return;
-      }
-    } else {
-      game.doubles = 0;
+      await commitMoveAfterRoll(p.id, d1, d2, true);
+      return;
     }
 
-    // লাইভ ধাপে ধাপে টোকেন হাঁটা (অনলাইনে বন্ধুর ফোনেও সিঙ্ক হবে!)
+    // যদি "আবার ডাইস" পাওয়ার কার্ড থাকে তবে চলার আগে রিরোলের সুযোগ দিন
+    if (hasPowerCard(p, 'reroll')) {
+      game.pendingMove = { pIdx: p.id, d1, d2, fromJailEscape: false };
+      game.phase = 'premove';
+      busy = false;
+      syncAll();
+      maybeBotAct();
+      return;
+    }
+
+    await commitMoveAfterRoll(p.id, d1, d2, false);
+  }
+
+  async function hostRerollWithCard() {
+    if (!game || game.phase !== 'premove' || !game.pendingMove || busy) return;
+    const pm = game.pendingMove;
+    const p = game.players[pm.pIdx];
+    if (!consumePowerCard(p, 'reroll')) return;
+    busy = true;
+    game.pendingMove = null;
+    sfx.dice(); haptic(35);
+    el.die1.classList.add('rolling'); el.die2.classList.add('rolling');
+    await wait(520);
+    el.die1.classList.remove('rolling'); el.die2.classList.remove('rolling');
+    const d1 = 1 + Math.floor(Math.random() * 6);
+    const d2 = 1 + Math.floor(Math.random() * 6);
+    game.dice = [d1, d2];
+    addLog(`🔄 ${p.name} "আবার ডাইস" কার্ড ব্যবহার করলেন: ${d1} + ${d2} = ${d1 + d2}${d1 === d2 ? ' (ডাবল!)' : ''}`);
+    speakBn(`${p.name} আবার ছক্কা চাললেন`);
+    await commitMoveAfterRoll(p.id, d1, d2, false);
+  }
+
+  async function hostProceedMove() {
+    if (!game || game.phase !== 'premove' || !game.pendingMove || busy) return;
+    const pm = game.pendingMove;
+    game.pendingMove = null;
+    busy = true;
+    await commitMoveAfterRoll(pm.pIdx, pm.d1, pm.d2, pm.fromJailEscape);
+  }
+
+  async function commitMoveAfterRoll(pIdx, d1, d2, fromJailEscape) {
+    const p = game.players[pIdx];
+    const sum = d1 + d2;
+    const isDouble = d1 === d2;
+
+    if (!fromJailEscape) {
+      if (isDouble) {
+        game.doubles += 1;
+        if (game.doubles >= 3) {
+          sendToJail(p.id, 'পরপর ৩ বার ডাবল পড়ায় সোজা জেলে!');
+          game.doubles = 0; game.phase = 'end'; busy = false;
+          syncAll(); maybeBotAct(); return;
+        }
+      } else {
+        game.doubles = 0;
+      }
+    }
+
     for (let s = 0; s < sum; s++) {
       const prev = p.pos;
       p.pos = (p.pos + 1) % TILES.length;
-      if (p.pos === 0 && prev !== 0) {
+      if (p.pos === 0 && prev !== 0 && !game.startSalaryPaidThisTurn) {
+        game.startSalaryPaidThisTurn = true;
         changeCash(p.id, GO_SALARY);
         addLog(`${p.name} শুরু ঘর পার করে ₹1,500 পেলেন।`);
         showToast(`${p.name} পেলেন ₹1,500!`);
+        chargeLoanInterestIfNeeded(p.id);
         sfx.buy();
       }
       sfx.step();
@@ -863,7 +1302,47 @@
       await wait(140);
     }
 
+    // টোটো রাইড: ঘর কার্যকর হওয়ার আগে ₹300 দিয়ে ±১ ঘর
+    if (game.features?.totoRide && p.cash >= TOTO_FEE) {
+      game.pendingToto = { pIdx: p.id, diceSum: sum };
+      game.phase = 'toto';
+      busy = false;
+      syncAll();
+      maybeBotAct();
+      return;
+    }
+
     await resolveTile(p.id, sum);
+    busy = false;
+    syncAll();
+    maybeBotAct();
+  }
+
+  async function hostTotoChoice(delta) {
+    if (!game || game.phase !== 'toto' || !game.pendingToto || busy) return;
+    const pt = game.pendingToto;
+    const p = game.players[pt.pIdx];
+    game.pendingToto = null;
+    busy = true;
+
+    if (delta === 1 || delta === -1) {
+      if (p.cash >= TOTO_FEE) {
+        changeCash(p.id, -TOTO_FEE);
+        game.clubPot += TOTO_FEE;
+        const prev = p.pos;
+        p.pos = (p.pos + delta + TILES.length) % TILES.length;
+        if (delta === 1 && p.pos === 0 && prev !== 0 && !game.startSalaryPaidThisTurn) {
+          game.startSalaryPaidThisTurn = true;
+          changeCash(p.id, GO_SALARY);
+          addLog(`${p.name} শুরু পার করে ₹1,500 পেলেন।`);
+          chargeLoanInterestIfNeeded(p.id);
+        }
+        sfx.step();
+        addLog(`🛺 ${p.name} ₹${TOTO_FEE} দিয়ে টোটো নিয়ে ১ ঘর ${delta === 1 ? 'সামনে' : 'পিছনে'} (${TILES[p.pos].name}) গেলেন!`);
+        showToast(`টোটো: ${TILES[p.pos].name}`);
+      }
+    }
+    await resolveTile(p.id, pt.diceSum);
     busy = false;
     syncAll();
     maybeBotAct();
@@ -896,13 +1375,21 @@
         changeCash(pIdx, -CLUB_FEE); game.clubPot += CLUB_FEE;
         addLog(`☕ ${p.name} ক্লাব ফি ₹500 পটে জমা দিলেন।`);
       }
+      if (game.features?.clubLottery && p.cash >= LOTTERY_BET) {
+        game.pendingLottery = { pIdx, played: false, resultText: '' };
+        game.phase = 'clubLottery';
+        return;
+      }
       game.phase = 'end'; return;
     }
     if (tile.type === 'tax') {
-      const amt = Math.max(200, tile.id === 4 ? Math.min(1000, Math.round(p.cash * 0.1)) : tile.amount);
-      sfx.pay(); changeCash(pIdx, -amt); game.clubPot += amt;
-      addLog(`🧾 ${p.name} ${tile.name} বাবদ ₹${amt} দিলেন।`);
-      showToast(`${tile.name}: -₹${amt}`); game.phase = 'end'; return;
+      const tx = calcProgressiveTax(tile, pIdx);
+      sfx.pay(); changeCash(pIdx, -tx.total); game.clubPot += tx.total;
+      const detail = `মূল ₹${tx.base}${tx.propCount ? ` + ${toBnNum(tx.propCount)} প্রপার্টি × ₹${tx.perProp}` : ''}${tx.houseCount ? ` + ${toBnNum(tx.houseCount)} বাড়ি/হোটেল × ₹${tx.perHouse}` : ''}`;
+      addLog(`🧾 ${p.name} ${tile.name} দিলেন ₹${tx.total} (${detail})।`);
+      showToast(`${tile.name}: -₹${tx.total} (${toBnNum(tx.propCount)} প্রপার্টি)`);
+      speakBn(`${p.name} ${tile.name} বাবদ ${tx.total} টাকা দিলেন`);
+      game.phase = 'end'; return;
     }
     if (tile.type === 'chance' || tile.type === 'chest') {
       const deck = tile.type === 'chance' ? CHANCE_CARDS : CHEST_CARDS;
@@ -918,19 +1405,209 @@
         if (!p.isBot && (mode === 'local' || pIdx === myPeerIdx)) showBuyModal(tile);
         return;
       }
-      if (st.owner === pIdx) { addLog(`${p.name} নিজের প্রপার্টি ${tile.name}-এ আছেন।`); game.phase = 'end'; return; }
+      if (st.owner === pIdx) {
+        if (game.features?.jamaiAdor && tile.type === 'city' && !st.mortgaged) {
+          changeCash(pIdx, JAMAI_ADOR_BONUS);
+          sfx.buy(); fireConfetti(32);
+          addLog(`🎉 জামাই আদর! নিজের শহর ${tile.name}-এ আসায় ${p.name} ₹${JAMAI_ADOR_BONUS} উপহার পেলেন!`);
+          showToast(`🎉 জামাই আদর! +₹${JAMAI_ADOR_BONUS} উপহার!`);
+          speakBn(`জামাই আদর! ${p.name} নিজের শহরে আসায় পাঁচশো টাকা উপহার পেলেন!`);
+        } else {
+          addLog(`${p.name} নিজের প্রপার্টি ${tile.name}-এ আছেন।`);
+        }
+        game.phase = 'end'; return;
+      }
       if (st.mortgaged) { addLog(`${tile.name} বন্ধক থাকায় ভাড়া নেই।`); game.phase = 'end'; return; }
-      const rent = calcRent(tile, st, diceSum);
       const ownerP = game.players[st.owner];
-      p.stats.rentPaid += rent;
-      ownerP.stats.rentCollected += rent;
-      sfx.pay(); haptic(40);
-      changeCash(pIdx, -rent);
-      if (!ownerP.bankrupt) changeCash(st.owner, rent, false);
-      addLog(`💸 ${p.name} ভাড়া দিলেন ₹${rent} → ${ownerP.name} (${tile.name})।`);
-      showToast(`${tile.name}-এর ভাড়া -₹${rent} (${ownerP.name})`);
+      if (isTeammate(pIdx, st.owner)) {
+        addLog(`🛡️ ${ownerP.name} একই দলের সঙ্গী (${teamLabel(p.team)}) — ${tile.name}-এ কোনো ভাড়া নেই!`);
+        showToast(`সঙ্গীর শহর — ভাড়া ₹0!`);
+        game.phase = 'end'; return;
+      }
+      if (isOwnerJailFrozen(st)) {
+        addLog(`⛓️ ${ownerP.name} জেলে থাকায় ${tile.name}-এর ভাড়া বন্ধ!`);
+        showToast(`${ownerP.name} জেলে — কোনো ভাড়া নেই!`);
+        speakBn(`${ownerP.name} জেলে থাকায় কোনো ভাড়া নেই`);
+        game.phase = 'end'; return;
+      }
+      if (isTileBandh(tile)) {
+        const hadPujo = isTilePujo(tile);
+        const msg = `🚫 ${tile.state} রাজ্যে বন্ধ চলছে — ${tile.name}-এ কোনো ভাড়া নেই!${hadPujo ? ' (পুজো অফার স্থগিত)' : ''}`;
+        addLog(msg);
+        showToast(msg, 3000);
+        speakBn(`${tile.state} রাজ্যে বন্ধ — কোনো ভাড়া নেই`);
+        game.phase = 'end'; return;
+      }
+      if (isCityLocked(tile)) {
+        addLog(`🔒 ${tile.name} লক থাকায় কোনো ভাড়া দিতে হয়নি!`);
+        showToast(`🔒 ${tile.name} লক — ভাড়া ₹0!`);
+        game.phase = 'end'; return;
+      }
+      const rent = calcRent(tile, st, diceSum);
+      const canBargain = game.features?.daradari && !game.bargainUsedThisTurn;
+      const canWaive = hasPowerCard(p, 'rentFree');
+      if (canBargain || canWaive) {
+        game.pendingRent = {
+          payerId: pIdx, ownerId: st.owner, tileId: tile.id,
+          baseRent: rent, finalRent: rent, bargained: false,
+          duelText: '', pujoApplied: isTilePujo(tile)
+        };
+        game.phase = 'rent';
+        return;
+      }
+      executeRentPayment(pIdx, st.owner, tile, rent, isTilePujo(tile));
       game.phase = 'end';
     }
+  }
+
+  function executeRentPayment(payerId, ownerId, tile, rent, pujoApplied = false) {
+    const p = game.players[payerId];
+    const ownerP = game.players[ownerId];
+    const pujoTag = pujoApplied ? ' (🪔 পুজো অফার ২×!)' : '';
+    p.stats.rentPaid += rent;
+    ownerP.stats.rentCollected += rent;
+    sfx.pay(); haptic(40);
+    changeCash(payerId, -rent);
+    if (!ownerP.bankrupt) changeCash(ownerId, rent, false);
+    addLog(`💸 ${p.name} ভাড়া দিলেন ₹${rent}${pujoTag} → ${ownerP.name} (${tile.name})।`);
+    showToast(`${tile.name}-এর ভাড়া -₹${rent}${pujoTag} (${ownerP.name})`);
+  }
+
+  function hostRentBargain(pIdx) {
+    const pr = game?.pendingRent;
+    if (!pr || game.phase !== 'rent' || pr.payerId !== pIdx || pr.bargained || game.bargainUsedThisTurn) return;
+    pr.bargained = true;
+    game.bargainUsedThisTurn = true;
+    const dPayer = 1 + Math.floor(Math.random() * 6);
+    const dOwner = 1 + Math.floor(Math.random() * 6);
+    const pName = game.players[pIdx].name;
+    const oName = game.players[pr.ownerId].name;
+    let outcome;
+    if (dPayer > dOwner) {
+      pr.finalRent = Math.round(pr.baseRent * 0.5);
+      outcome = `জিতেছেন! ভাড়া অর্ধেক → ₹${pr.finalRent}`;
+      sfx.buy();
+    } else if (dPayer < dOwner) {
+      pr.finalRent = Math.round(pr.baseRent * 1.5);
+      outcome = `হেরে গেছেন! ভাড়া দেড়গুণ → ₹${pr.finalRent}`;
+      sfx.pay();
+    } else {
+      pr.finalRent = pr.baseRent;
+      outcome = `ড্র! স্বাভাবিক ভাড়া → ₹${pr.finalRent}`;
+    }
+    pr.duelText = `🎲 ${pName}: ${toBnNum(dPayer)} বনাম ${oName}: ${toBnNum(dOwner)} — ${outcome}`;
+    addLog(`🤝 দরাদরি: ${pr.duelText}`);
+    speakBn(`দরাদরিতে ${outcome}`);
+    syncAll();
+    maybeBotAct();
+  }
+
+  function hostRentWaive(pIdx) {
+    const pr = game?.pendingRent;
+    if (!pr || game.phase !== 'rent' || pr.payerId !== pIdx) return;
+    const p = game.players[pIdx];
+    if (!consumePowerCard(p, 'rentFree')) return;
+    const tile = TILES[pr.tileId];
+    game.pendingRent = null;
+    sfx.buy(); fireConfetti(28);
+    addLog(`🛡️ ${p.name} "ভাড়া মাফ" কার্ড ব্যবহার করে ${tile.name}-এর ₹${pr.finalRent} ভাড়া এড়িয়ে গেলেন!`);
+    showToast('🛡️ ভাড়া সম্পূর্ণ মাফ!');
+    speakBn(`${p.name} ভাড়া মাফ কার্ড ব্যবহার করলেন`);
+    game.phase = 'end';
+    syncAll(); maybeBotAct();
+  }
+
+  function hostRentPay(pIdx) {
+    const pr = game?.pendingRent;
+    if (!pr || game.phase !== 'rent' || pr.payerId !== pIdx) return;
+    const tile = TILES[pr.tileId];
+    game.pendingRent = null;
+    executeRentPayment(pr.payerId, pr.ownerId, tile, pr.finalRent, pr.pujoApplied);
+    game.phase = 'end';
+    syncAll(); maybeBotAct();
+  }
+
+  function hostLotteryPlay(pIdx) {
+    const pl = game?.pendingLottery;
+    if (!pl || game.phase !== 'clubLottery' || pl.pIdx !== pIdx || pl.played) return;
+    const p = game.players[pIdx];
+    if (p.cash < LOTTERY_BET) { showToast('পর্যাপ্ত টাকা নেই!'); return; }
+    changeCash(p.id, -LOTTERY_BET);
+    const d1 = 1 + Math.floor(Math.random() * 6);
+    const d2 = 1 + Math.floor(Math.random() * 6);
+    game.dice = [d1, d2];
+    pl.played = true;
+    if (d1 === d2) {
+      changeCash(p.id, LOTTERY_WIN);
+      fireConfetti(70); sfx.win();
+      pl.resultText = `🎲 ${toBnNum(d1)} ও ${toBnNum(d2)} (ডাবল!) — 🎉 আপনি জিতেছেন ₹${LOTTERY_WIN}!`;
+      addLog(`🎰 ক্লাব লটারি: ${p.name} ডাবল (${d1},${d2}) ফেলে ₹${LOTTERY_WIN} জিতলেন!`);
+      speakBn(`অভিনন্দন! ${p.name} ক্লাব লটারিতে আড়াই হাজার টাকা জিতলেন!`);
+    } else {
+      game.clubPot += LOTTERY_BET;
+      sfx.pay();
+      pl.resultText = `🎲 ${toBnNum(d1)} ও ${toBnNum(d2)} — ডাবল হয়নি! ₹${LOTTERY_BET} ক্লাব পটে গেল।`;
+      addLog(`🎰 ক্লাব লটারি: ${p.name} হেরে গেলেন (${d1},${d2}); ₹${LOTTERY_BET} ক্লাব পটে জমা।`);
+    }
+    syncAll();
+    maybeBotAct();
+  }
+
+  function hostLotteryClose(pIdx) {
+    const pl = game?.pendingLottery;
+    if (!pl || game.phase !== 'clubLottery' || pl.pIdx !== pIdx) return;
+    game.pendingLottery = null;
+    game.phase = 'end';
+    syncAll(); maybeBotAct();
+  }
+
+  function hostUseCityLock(pIdx, tileId) {
+    const p = game.players[pIdx];
+    const tile = TILES[tileId];
+    if (!tile || tile.type !== 'city') return;
+    const pr = game.props[tileId];
+    if (pr.owner === null || pr.owner === pIdx || isCityLocked(tile)) return;
+    if (!consumePowerCard(p, 'cityLock')) return;
+    if (!game.lockedCities) game.lockedCities = {};
+    game.lockedCities[tileId] = 2;
+    sfx.jail();
+    addLog(`🔒 ${p.name} "শহর লক" কার্ড দিয়ে ${tile.name} আগামী ২ রাউন্ডের জন্য লক করলেন!`);
+    showToast(`🔒 ${tile.name} ২ রাউন্ড লক!`);
+    speakBn(`${p.name} ${tile.name} শহর লক করলেন`);
+    el.powerModal.classList.add('hidden');
+    syncAll();
+  }
+
+  function chargeLoanInterestIfNeeded(pIdx) {
+    const p = game.players[pIdx];
+    if (!game.features?.mahajonLoan || !p || p.loan <= 0) return;
+    changeCash(pIdx, -LOAN_INTEREST, false);
+    addLog(`🏦 মহাজন ঋণের সুদ বাবদ ${p.name} দিলেন ₹${LOAN_INTEREST}।`);
+    showToast(`ঋণের সুদ -₹${LOAN_INTEREST}`);
+  }
+  function hostBorrowLoan(pIdx) {
+    const p = game.players[pIdx];
+    if (!game.features?.mahajonLoan || !p || p.bankrupt || p.loan > 0) return;
+    p.loan = LOAN_AMOUNT;
+    changeCash(pIdx, LOAN_AMOUNT);
+    sfx.buy();
+    addLog(`🏦 ${p.name} মহাজনের কাছ থেকে ₹${LOAN_AMOUNT} ঋণ নিলেন (শুরু পার হলে ₹${LOAN_INTEREST} সুদ)।`);
+    showToast(`₹${LOAN_AMOUNT} ঋণ পাওয়া গেছে!`);
+    speakBn(`${p.name} মহাজন থেকে তিন হাজার টাকা ঋণ নিলেন`);
+    syncAll();
+  }
+  function hostRepayLoan(pIdx) {
+    const p = game.players[pIdx];
+    if (!game.features?.mahajonLoan || !p || p.loan <= 0 || p.cash < LOAN_AMOUNT) {
+      showToast(`ঋণ শোধ করতে ₹${LOAN_AMOUNT} লাগবে!`); return;
+    }
+    p.loan = 0;
+    changeCash(pIdx, -LOAN_AMOUNT);
+    sfx.pay();
+    addLog(`✅ ${p.name} ₹${LOAN_AMOUNT} দিয়ে মহাজন ঋণ পুরো শোধ করলেন!`);
+    showToast('মহাজন ঋণ শোধ হয়েছে!');
+    speakBn(`${p.name} মহাজন ঋণ শোধ করলেন`);
+    syncAll();
   }
 
   function hostApplyCard() {
@@ -961,7 +1638,11 @@
       const fee = count * card.perHouse;
       if (fee > 0) { sfx.pay(); changeCash(pIdx, -fee); game.clubPot += fee; }
     } else if (card.type === 'move') {
-      if (card.collectGo && card.target < p.pos) { changeCash(pIdx, GO_SALARY); addLog(`${p.name} শুরু পার করে ₹1,500 পেলেন।`); }
+      if (card.collectGo && card.target < p.pos && !game.startSalaryPaidThisTurn) {
+        game.startSalaryPaidThisTurn = true;
+        changeCash(pIdx, GO_SALARY); addLog(`${p.name} শুরু পার করে ₹1,500 পেলেন।`);
+        chargeLoanInterestIfNeeded(pIdx);
+      }
       p.pos = card.target; game.phase = 'end';
       resolveTile(pIdx, game.dice[0] + game.dice[1]).then(() => { syncAll(); maybeBotAct(); });
       return;
@@ -1083,7 +1764,7 @@
     botTimer = setTimeout(() => {
       if (!game || game.phase !== 'auction' || !game.auction) return;
       const tile = TILES[game.auction.tileId];
-      const maxWilling = Math.min(p.cash - 1000, Math.floor(tile.price * 1.1));
+      const maxWilling = Math.min(p.cash - BOT_CASH_RESERVE, Math.floor(tile.price * 1.1));
       const nextBid = game.auction.leaderId === null ? game.auction.bid : game.auction.bid + 100;
       if (nextBid <= maxWilling && Math.random() < 0.72) hostAuctionBid(p.id, 100);
       else hostAuctionPass(p.id);
@@ -1161,6 +1842,10 @@
       game.phase = 'roll'; addLog(`🎲 ডাবল! ${cur.name} আবার ছক্কা চালবেন।`); syncAll(); maybeBotAct(); return;
     }
     game.doubles = 0;
+    game.startSalaryPaidThisTurn = false;
+    game.bargainUsedThisTurn = false;
+    const endedGame = markTurnFinishedAndAdvanceRound(cur.id);
+    if (endedGame || game.winner !== null) return;
     let next = (game.turn + 1) % game.players.length;
     let safety = 0;
     while (game.players[next].bankrupt && safety < 5) { next = (next + 1) % game.players.length; safety++; }
@@ -1218,12 +1903,54 @@
     botTimer = setTimeout(() => {
       if (!game || game.winner !== null) return;
       if (game.phase === 'roll') {
+        if (game.features?.mahajonLoan && p.loan === 0 && p.cash < 1500) hostBorrowLoan(p.id);
+        else if (game.features?.mahajonLoan && p.loan > 0 && p.cash - LOAN_AMOUNT >= BOT_CASH_RESERVE) hostRepayLoan(p.id);
         if (p.inJail && p.jailCards > 0) hostJailCard();
-        else if (p.inJail && p.cash >= 2500) hostJailPay();
+        else if (p.inJail && p.cash - JAIL_FINE >= BOT_CASH_RESERVE) hostJailPay();
+        // বট প্রতিপক্ষের (দলের সঙ্গী নয়!) সবচেয়ে দামি শহরে শহর লক ব্যবহার করবে
+        if (hasPowerCard(p, 'cityLock')) {
+          const targets = TILES.filter((t) => t.type === 'city' && game.props[t.id].owner !== null && game.props[t.id].owner !== p.id && !isTeammate(p.id, game.props[t.id].owner) && !isCityLocked(t));
+          if (targets.length > 0) {
+            targets.sort((a, b) => calcRent(b, game.props[b.id], 7) - calcRent(a, game.props[a.id], 7));
+            if (calcRent(targets[0], game.props[targets[0].id], 7) >= 400) hostUseCityLock(p.id, targets[0].id);
+          }
+        }
         hostRollDice();
+      } else if (game.phase === 'premove' && game.pendingMove) {
+        const dest = (p.pos + game.pendingMove.d1 + game.pendingMove.d2) % TILES.length;
+        const t = TILES[dest];
+        const badRent = isBuyable(t) && game.props[t.id].owner !== null && game.props[t.id].owner !== p.id && calcRent(t, game.props[t.id], game.pendingMove.d1 + game.pendingMove.d2) >= 500;
+        if (t.type === 'gotojail' || badRent) hostRerollWithCard();
+        else hostProceedMove();
+      } else if (game.phase === 'toto' && game.pendingToto) {
+        const curT = TILES[p.pos];
+        const curBad = curT.type === 'gotojail' || curT.type === 'tax' || (isBuyable(curT) && game.props[curT.id].owner !== null && game.props[curT.id].owner !== p.id && calcRent(curT, game.props[curT.id], game.pendingToto.diceSum) >= 450);
+        if (curBad && p.cash - TOTO_FEE >= BOT_CASH_RESERVE) {
+          const scoreTile = (tid) => {
+            const tt = TILES[tid];
+            if (tt.type === 'gotojail' || tt.type === 'tax') return -999;
+            if (isBuyable(tt) && game.props[tid].owner === null && p.cash - TOTO_FEE - tt.price >= BOT_CASH_RESERVE) return 80;
+            if (isBuyable(tt) && game.props[tid].owner === p.id && tt.type === 'city' && game.features.jamaiAdor) return 70;
+            if (tt.type === 'club' && game.clubPot >= 500) return 90;
+            if (isBuyable(tt) && game.props[tid].owner !== null && game.props[tid].owner !== p.id) return -calcRent(tt, game.props[tid], 7);
+            return 10;
+          };
+          const fId = (p.pos + 1) % TILES.length, bId = (p.pos - 1 + TILES.length) % TILES.length;
+          hostTotoChoice(scoreTile(fId) >= scoreTile(bId) ? 1 : -1);
+        } else {
+          hostTotoChoice(0);
+        }
+      } else if (game.phase === 'rent' && game.pendingRent) {
+        const pr = game.pendingRent;
+        if (hasPowerCard(p, 'rentFree') && (pr.finalRent >= 600 || p.cash - pr.finalRent < BOT_CASH_RESERVE)) hostRentWaive(p.id);
+        else if (game.features?.daradari && !pr.bargained && !game.bargainUsedThisTurn && pr.finalRent >= 500) hostRentBargain(p.id);
+        else hostRentPay(p.id);
+      } else if (game.phase === 'clubLottery' && game.pendingLottery) {
+        if (!game.pendingLottery.played && p.cash - LOTTERY_BET >= BOT_CASH_RESERVE && p.cash >= 5000 && Math.random() < 0.45) hostLotteryPlay(p.id);
+        else hostLotteryClose(p.id);
       } else if (game.phase === 'buy') {
         const tile = TILES[game.pendingTileId];
-        hostBuyDecision(tile && p.cash >= tile.price + 1200);
+        hostBuyDecision(tile && p.cash - tile.price >= BOT_CASH_RESERVE);
       } else if (game.phase === 'card') hostApplyCard();
       else if (game.phase === 'end') hostEndTurn();
     }, 850);
@@ -1240,6 +1967,12 @@
     if (tile.type === 'rail') return `<div>দাম: <strong>₹${tile.price}</strong></div><div>১ রেলওয়ে: ₹300 · ২ রেলওয়ে: ₹650</div>`;
     if (tile.type === 'air') return `<div>দাম: <strong>₹${tile.price}</strong></div><div>বিমানবন্দর ভাড়া: <strong>₹400</strong></div>`;
     if (tile.type === 'utility') return `<div>দাম: <strong>₹${tile.price}</strong></div><div>ভাড়া: ছক্কার যোগফল × ৬০ (দুটো থাকলে × ১২০)</div>`;
+    if (tile.type === 'tax') {
+      return `<div><strong>সম্পদ অনুযায়ী কর (প্রপার্টি বেশি হলে কর বেশি):</strong></div>
+        <div>মূল কর: ₹${tile.baseTax}</div>
+        <div>প্রতি প্রপার্টি: +₹${tile.perProp}</div>
+        <div>প্রতি বাড়ি/হোটেল: +₹${tile.perHouse}</div>`;
+    }
     return `<div>${tile.state}</div>`;
   }
   function showBuyModal(tile) {
@@ -1260,7 +1993,12 @@
     let extra = '';
     if (isBuyable(tile)) {
       const pr = game.props[tile.id];
-      extra = `<div style="margin-top:6px;padding-top:6px;border-top:1px dashed #d5c197">মালিক: <strong>${pr.owner === null ? 'মালিকবিহীন' : `${game.players[pr.owner].name}${pr.mortgaged ? ' (বন্ধককৃত)' : ''}`}</strong></div>`;
+      const statuses = [];
+      if (isTileBandh(tile)) statuses.push('<strong style="color:#c62828">🚫 বন্ধ (ভাড়া ₹0)</strong>');
+      else if (isCityLocked(tile)) statuses.push(`<strong style="color:#37474f">🔒 লক (${toBnNum(game.lockedCities[tile.id])} রা. ভাড়া ₹0)</strong>`);
+      else if (isTilePujo(tile)) statuses.push('<strong style="color:#d96200">🪔 পুজো অফার (২× ভাড়া)</strong>');
+      if (isOwnerJailFrozen(pr)) statuses.push('<strong>⛓️ মালিক জেলে — ভাড়া বন্ধ</strong>');
+      extra = `<div style="margin-top:6px;padding-top:6px;border-top:1px dashed #d5c197">মালিক: <strong>${pr.owner === null ? 'মালিকবিহীন' : `${game.players[pr.owner].name}${pr.mortgaged ? ' (বন্ধককৃত)' : ''}`}</strong>${statuses.length ? `<div style="margin-top:3px">${statuses.join(' · ')}</div>` : ''}</div>`;
     }
     el.inspectDetails.innerHTML = deedDetailsHTML(tile) + extra;
     el.inspectModal.classList.remove('hidden');
@@ -1310,6 +2048,21 @@
     const control = isMyControl();
 
     el.clubPot.textContent = `₹${game.clubPot.toLocaleString('en-IN')}`;
+    el.roundPill.textContent = game.features?.quickMode
+      ? `রাউন্ড ${toBnNum(game.round)}/${toBnNum(QUICK_MODE_ROUNDS)}`
+      : `রাউন্ড ${toBnNum(game.round)}`;
+    el.roundPill.classList.remove('hidden');
+
+    const evChips = [];
+    if (game.features?.pujoOffer && game.pujoOffer) {
+      const pt = TILES[game.pujoOffer.tileId];
+      evChips.push(`<span class="ev-banner pujo">🪔 পুজো ২×: ${pt?.name || ''} (${toBnNum(game.pujoOffer.roundsLeft)} রা.)</span>`);
+    }
+    if (game.features?.bandh && game.bandh) {
+      evChips.push(`<span class="ev-banner bandh">🚫 বন্ধ: ${game.bandh.state} (${toBnNum(game.bandh.roundsLeft)} রা.)</span>`);
+    }
+    el.eventBanners.innerHTML = evChips.join('');
+
     el.turnBanner.textContent = `কার দান: ${cur.badge} ${cur.name}${cur.inJail ? ' (জেলে)' : ''}`;
     drawDie(el.die1, game.dice[0]); drawDie(el.die2, game.dice[1]);
     updateTimerPill();
@@ -1326,6 +2079,56 @@
     else { el.dockPrimary.textContent = 'অপেক্ষা করুন…'; el.dockPrimary.disabled = true; }
     el.mobileJailBar.classList.toggle('hidden', !(game.phase === 'roll' && cur.inJail && control));
     el.mJailCard.classList.toggle('hidden', cur.jailCards <= 0);
+
+    el.btnPowerCards.classList.toggle('hidden', !game.features?.powerCards);
+    el.btnExtraPanel.classList.toggle('hidden', !(game.features?.mahajonLoan || game.features?.secretMission));
+    const myCardHolder = game.players[mode === 'online' ? myPeerIdx : game.turn];
+    el.powerBadge.textContent = toBnNum((myCardHolder?.powerCards || []).length);
+
+    // প্রাক-চলন (আবার ডাইস) মডাল
+    if (game.phase === 'premove' && game.pendingMove && (mode === 'local' || game.pendingMove.pIdx === myPeerIdx) && !cur.isBot) {
+      const pm = game.pendingMove;
+      const destTile = TILES[(cur.pos + pm.d1 + pm.d2) % TILES.length];
+      el.premoveDesc.textContent = `${cur.name} ছক্কায় ${toBnNum(pm.d1)} + ${toBnNum(pm.d2)} = ${toBnNum(pm.d1 + pm.d2)} পেয়েছেন (গন্তব্য: ${destTile.name})। এগোবেন নাকি "আবার ডাইস" কার্ড ব্যবহার করবেন?`;
+      el.premoveModal.classList.remove('hidden');
+    } else el.premoveModal.classList.add('hidden');
+
+    // টোটো রাইড মডাল
+    if (game.phase === 'toto' && game.pendingToto && (mode === 'local' || game.pendingToto.pIdx === myPeerIdx) && !cur.isBot) {
+      const backTile = TILES[(cur.pos - 1 + TILES.length) % TILES.length];
+      const fwdTile = TILES[(cur.pos + 1) % TILES.length];
+      el.totoDesc.textContent = `এখন আপনি "${TILES[cur.pos].name}"-এ। ₹${TOTO_FEE} (ক্লাব পটে) দিয়ে পিছনে "${backTile.name}" বা সামনে "${fwdTile.name}" যেতে চান?`;
+      el.btnTotoBack.disabled = cur.cash < TOTO_FEE;
+      el.btnTotoFwd.disabled = cur.cash < TOTO_FEE;
+      el.totoModal.classList.remove('hidden');
+    } else el.totoModal.classList.add('hidden');
+
+    // ভাড়া / দরাদরি / ভাড়া মাফ মডাল
+    if (game.phase === 'rent' && game.pendingRent && (mode === 'local' || game.pendingRent.payerId === myPeerIdx) && !cur.isBot) {
+      const pr = game.pendingRent, tile = TILES[pr.tileId], ownerP = game.players[pr.ownerId], payerP = game.players[pr.payerId];
+      el.rentArt.src = tileImgPath(tile);
+      el.rentRibbon.style.borderBottomColor = tile.group ? GROUP_COLORS[tile.group].hex : '#7b1b22';
+      el.rentHeader.textContent = tile.name;
+      el.rentState.textContent = `${tile.state} · মালিক: ${ownerP.name}`;
+      el.rentSummary.innerHTML = `<div>ভাড়া: <strong style="font-size:1.15rem;color:#c62828">₹${pr.finalRent.toLocaleString('en-IN')}</strong>${pr.pujoApplied ? ' (🪔 পুজো ২×)' : ''}</div>`;
+      el.rentDuelBox.classList.toggle('hidden', !pr.duelText);
+      el.rentDuelBox.textContent = pr.duelText;
+      el.btnRentPay.textContent = `💸 ভাড়া দিন (₹${pr.finalRent})`;
+      el.btnRentBargain.classList.toggle('hidden', !(game.features?.daradari && !pr.bargained && !game.bargainUsedThisTurn));
+      el.btnRentWaive.classList.toggle('hidden', !hasPowerCard(payerP, 'rentFree'));
+      el.rentModal.classList.remove('hidden');
+    } else el.rentModal.classList.add('hidden');
+
+    // ক্লাব লটারি মডাল
+    if (game.phase === 'clubLottery' && game.pendingLottery && (mode === 'local' || game.pendingLottery.pIdx === myPeerIdx) && !cur.isBot) {
+      const pl = game.pendingLottery;
+      el.lotteryResult.classList.toggle('hidden', !pl.resultText);
+      el.lotteryResult.textContent = pl.resultText;
+      el.btnLotteryPlay.classList.toggle('hidden', pl.played);
+      el.btnLotteryPlay.disabled = cur.cash < LOTTERY_BET;
+      el.btnLotterySkip.textContent = pl.played ? 'ঠিক আছে' : 'না, বাদ দিন';
+      el.lotteryModal.classList.remove('hidden');
+    } else el.lotteryModal.classList.add('hidden');
 
     // নিলাম মডাল
     if (game.phase === 'auction' && game.auction) {
@@ -1362,14 +2165,51 @@
       const cell = document.getElementById(`tile-${tile.id}`), slot = document.getElementById(`tokens-${tile.id}`);
       if (!cell || !slot) return;
       cell.classList.toggle('active-tile', cur.pos === tile.id && !cur.bankrupt);
+      const bandhOn = isTileBandh(tile);
+      const lockedOn = isCityLocked(tile);
+      const pujoOn = isTilePujo(tile) && !bandhOn && !lockedOn;
+      cell.classList.toggle('bandh-active', bandhOn);
+      cell.classList.toggle('city-locked', lockedOn);
+      cell.classList.toggle('pujo-active', pujoOn);
+      cell.querySelectorAll('.tile-status-badge, .owner-badge, .owner-tint').forEach((b) => b.remove());
+      cell.classList.remove('owned-tile');
+      cell.style.removeProperty('--owner-color');
+
       slot.innerHTML = '';
+      let jFrozen = false;
       if (isBuyable(tile)) {
         const pr = game.props[tile.id];
+        jFrozen = isOwnerJailFrozen(pr);
         cell.classList.toggle('mortgaged', pr.mortgaged);
+        cell.classList.toggle('jail-frozen', jFrozen);
         const ownerBar = document.getElementById(`owner-${tile.id}`);
-        if (ownerBar) ownerBar.style.background = pr.owner !== null ? game.players[pr.owner].color : 'transparent';
+        if (pr.owner !== null) {
+          const ownerP = game.players[pr.owner];
+          cell.classList.add('owned-tile');
+          cell.style.setProperty('--owner-color', ownerP.color);
+          const tint = document.createElement('span');
+          tint.className = 'owner-tint';
+          cell.insertBefore(tint, cell.firstChild);
+          const ob = document.createElement('span');
+          ob.className = 'owner-badge';
+          ob.title = ownerP.name;
+          ob.textContent = ownerP.badge;
+          cell.appendChild(ob);
+          if (ownerBar) ownerBar.style.background = ownerP.color;
+        } else if (ownerBar) {
+          ownerBar.style.background = 'transparent';
+        }
         const strip = document.getElementById(`strip-${tile.id}`);
         if (strip) strip.innerHTML = pr.houses === 4 ? '<span class="house-pip">🏨</span>' : '<span class="house-pip">🏠</span>'.repeat(pr.houses);
+      }
+      if (bandhOn) {
+        const b = document.createElement('span'); b.className = 'tile-status-badge bandh'; b.textContent = '🚫বন্ধ'; cell.appendChild(b);
+      } else if (lockedOn) {
+        const b = document.createElement('span'); b.className = 'tile-status-badge lock'; b.textContent = '🔒লক'; cell.appendChild(b);
+      } else if (pujoOn) {
+        const b = document.createElement('span'); b.className = 'tile-status-badge pujo'; b.textContent = '🪔২×'; cell.appendChild(b);
+      } else if (jFrozen) {
+        const b = document.createElement('span'); b.className = 'tile-status-badge jfreeze'; b.textContent = '⛓️'; cell.appendChild(b);
       }
     });
 
@@ -1398,14 +2238,16 @@
 
       const card = document.createElement('div');
       card.className = `player-card ${p.id === game.turn && !p.bankrupt ? 'active' : ''} ${p.bankrupt ? 'bankrupt' : ''}`;
-      card.innerHTML = `<div class="pc-top"><span class="p-pawn-pill" style="background:${p.color}">${p.badge}</span><span class="pc-name">${p.name} ${p.isBot ? '🤖' : ''}</span><span class="pc-cash ${flash}">₹${p.cash.toLocaleString('en-IN')}</span></div>
-        <div class="pc-meta"><span class="pc-tag">📍 ${locName}</span><span class="pc-tag">শহর: ${ownedCount}</span>${p.inJail ? '<span class="pc-tag jail">জেলে</span>' : ''}${p.jailCards > 0 ? `<span class="pc-tag">🗝️ ${p.jailCards}</span>` : ''}</div>`;
+      const tTag = game.features?.teamMode && p.team ? `<span class="team-pill team-${p.team}">${teamLabel(p.team)}</span>` : '';
+      const loanTag = game.features?.mahajonLoan && p.loan > 0 ? `<span class="pc-tag loan">ঋণ ₹${p.loan}</span>` : '';
+      card.innerHTML = `<div class="pc-top"><span class="p-pawn-pill" style="background:${p.color}">${p.badge}</span><span class="pc-name">${p.name} ${p.isBot ? '🤖' : ''}${tTag}</span><span class="pc-cash ${flash}">₹${p.cash.toLocaleString('en-IN')}</span></div>
+        <div class="pc-meta"><span class="pc-tag">📍 ${locName}</span><span class="pc-tag">শহর: ${ownedCount}</span>${loanTag}${p.inJail ? '<span class="pc-tag jail">জেলে</span>' : ''}${p.jailCards > 0 ? `<span class="pc-tag">🗝️ ${p.jailCards}</span>` : ''}</div>`;
       el.playersPanel.appendChild(card);
 
       const chip = document.createElement('div');
       chip.className = `mp-chip ${p.id === game.turn && !p.bankrupt ? 'active' : ''} ${p.bankrupt ? 'bankrupt' : ''}`;
-      chip.innerHTML = `<div class="mp-top"><span class="p-pawn-pill" style="width:18px;height:18px;font-size:10px;background:${p.color}">${p.badge}</span><span>${p.name}${p.isBot ? '🤖' : ''}</span></div>
-        <div class="mp-row2"><span class="mp-cash ${flash}">₹${p.cash.toLocaleString('en-IN')}</span><span class="mp-sub">শহর: ${ownedCount}</span></div>
+      chip.innerHTML = `<div class="mp-top"><span class="p-pawn-pill" style="width:18px;height:18px;font-size:10px;background:${p.color}">${p.badge}</span><span>${p.name}${p.isBot ? '🤖' : ''}${tTag}</span></div>
+        <div class="mp-row2"><span class="mp-cash ${flash}">₹${p.cash.toLocaleString('en-IN')}</span><span class="mp-sub">শহর: ${ownedCount}${p.loan > 0 ? ' · ঋণ' : ''}</span></div>
         <div class="mp-loc">📍 ${locName}${p.inJail ? ' · জেলে' : ''}</div>`;
       el.mobilePlayersStrip.appendChild(chip);
     });
@@ -1416,12 +2258,12 @@
     if (game.winner !== null) {
       stopMatchTimer();
       const w = game.players[game.winner];
-      el.winnerTitle.textContent = `${w.badge} ${w.name} বিজয়ী!`;
+      el.winnerTitle.textContent = game.winningTeam ? `🛡️ ${teamLabel(game.winningTeam)} বিজয়ী!` : `${w.badge} ${w.name} বিজয়ী!`;
       el.winnerDesc.textContent = game.winReason || `মোট সম্পদ: ₹${calcNetWorth(w.id).toLocaleString('en-IN')} · নগদ: ₹${w.cash.toLocaleString('en-IN')}`;
       el.statsTableWrap.innerHTML = `
         <table class="stats-table">
-          <thead><tr><th>খেলোয়াড়</th><th>মোট সম্পদ</th><th>নগদ</th><th>শহর</th><th>ভাড়া পেল</th></tr></thead>
-          <tbody>${game.players.map((p) => `<tr><td>${p.badge} ${p.name}</td><td>₹${calcNetWorth(p.id).toLocaleString('en-IN')}</td><td>₹${p.cash.toLocaleString('en-IN')}</td><td>${p.stats?.propsBought || 0}</td><td>₹${p.stats?.rentCollected || 0}</td></tr>`).join('')}</tbody>
+          <thead><tr><th>খেলোয়াড়</th><th>মোট সম্পদ</th><th>নগদ</th><th>ঋণ</th><th>ভাড়া পেল</th></tr></thead>
+          <tbody>${game.players.map((p) => `<tr><td>${p.badge} ${p.name}${game.features?.teamMode && p.team ? ` (${teamLabel(p.team)})` : ''}</td><td>₹${calcNetWorth(p.id).toLocaleString('en-IN')}</td><td>₹${p.cash.toLocaleString('en-IN')}</td><td>₹${p.loan || 0}</td><td>₹${p.stats?.rentCollected || 0}</td></tr>`).join('')}</tbody>
         </table>`;
       el.winnerModal.classList.remove('hidden');
     } else {
@@ -1441,23 +2283,41 @@
   function sendHost(msg) { if (hostConn && hostConn.open) { try { hostConn.send(msg); } catch (_) {} } }
   function broadcast(payload) { guestConns.forEach((g) => { if (g.conn.open) { try { g.conn.send(payload); } catch (_) {} } }); }
   function syncAll(quiet = false) {
+    if (!quiet) checkSecretMissions();
     saveLocalGame();
     if (mode === 'online' && role === 'host') broadcast({ type: 'state', state: game, pendingCard, quiet });
     render();
   }
   const myOnlineName = () => (el.onlineName.value || '').trim().slice(0, 14) || 'প্লেয়ার';
   function showOnlineError(msg) { el.onlineStatus.textContent = msg; el.onlineStatus.classList.toggle('hidden', !msg); }
+  function arrangeTeamConfigs(configs) {
+    const out = configs.slice(0, 4);
+    const botPool = ['suvodip', 'Tota pakhi', 'Soumi', 'Rahul'];
+    let bIdx = 0;
+    const makeBot = () => ({ name: botPool[bIdx++ % botPool.length], isBot: true });
+    if (out.length === 2) {
+      // ২ জন হলে প্রত্যেকের সাথে ১ জন করে AI বট সঙ্গী (দল ক: [P1, Bot1], দল খ: [P2, Bot2])
+      return [out[0], makeBot(), out[1], makeBot()];
+    }
+    while (out.length < 4) out.push(makeBot());
+    return out;
+  }
+
   function renderWaitingList() {
-    const list = [{ name: myOnlineName(), isBot: false }, ...guestConns.map((g) => ({ name: g.name, isBot: false })), ...onlineBots];
-    el.waitingPlayers.innerHTML = list.map((p, i) => `<div>${PLAYER_BADGES[i]}. ${p.name}${p.isBot ? ' 🤖' : ''}</div>`).join('');
-    el.btnAddOnlineBot.disabled = list.length >= 4;
-    el.btnStartOnline.disabled = list.length < 2;
+    const teamOn = Boolean(document.getElementById('ft-online-team')?.checked);
+    const raw = [{ name: myOnlineName(), isBot: false }, ...guestConns.map((g) => ({ name: g.name, isBot: false })), ...onlineBots];
+    const displayList = teamOn && raw.length >= 2 ? arrangeTeamConfigs(raw) : raw;
+    el.waitingPlayers.innerHTML = displayList.map((p, i) => `<div>${PLAYER_BADGES[i]}. ${p.name}${p.isBot ? ' 🤖' : ''}${teamOn ? ` <span class="team-pill team-${i < 2 ? 'A' : 'B'}">${i < 2 ? 'দল ক' : 'দল খ'}</span>` : ''}</div>`).join('')
+      + (teamOn && raw.length === 2 ? '<div class="modal-sub" style="color:#1b5e20;margin:4px 0 0">✅ ২ জনের প্রত্যেকের সাথে ১ জন করে AI বট সঙ্গী যোগ হয়েছে!</div>' : '')
+      + (teamOn && raw.length === 3 ? '<div class="modal-sub" style="color:#1b5e20;margin:4px 0 0">✅ দল সমান করতে ১ জন AI বট যোগ হয়েছে!</div>' : '');
+    el.btnAddOnlineBot.disabled = raw.length >= 4;
+    el.btnStartOnline.disabled = raw.length < 2;
   }
 
   el.btnAddOnlineBot.addEventListener('click', () => {
     const total = 1 + guestConns.length + onlineBots.length;
     if (total >= 4) return;
-    const bNames = ['বট অমিত', 'বট প্রিয়া', 'বট সুমনা'];
+    const bNames = ['suvodip', 'Tota pakhi', 'Soumi', 'Rahul'];
     onlineBots.push({ name: bNames[onlineBots.length] || `বট ${total}`, isBot: true });
     renderWaitingList();
   });
@@ -1489,6 +2349,17 @@
         else if (game && msg.type === 'mort') hostToggleMortgage(entry.idx, msg.tileId);
         else if (game && msg.type === 'aucBid') hostAuctionBid(entry.idx, msg.inc);
         else if (game && msg.type === 'aucPass') hostAuctionPass(entry.idx);
+        else if (game && msg.type === 'premoveGo' && game.turn === entry.idx) hostProceedMove();
+        else if (game && msg.type === 'premoveReroll' && game.turn === entry.idx) hostRerollWithCard();
+        else if (game && msg.type === 'toto' && game.turn === entry.idx) hostTotoChoice(msg.delta);
+        else if (game && msg.type === 'rentBargain' && game.turn === entry.idx) hostRentBargain(entry.idx);
+        else if (game && msg.type === 'rentWaive' && game.turn === entry.idx) hostRentWaive(entry.idx);
+        else if (game && msg.type === 'rentPay' && game.turn === entry.idx) hostRentPay(entry.idx);
+        else if (game && msg.type === 'lotteryPlay' && game.turn === entry.idx) hostLotteryPlay(entry.idx);
+        else if (game && msg.type === 'lotteryClose' && game.turn === entry.idx) hostLotteryClose(entry.idx);
+        else if (game && msg.type === 'cityLock') hostUseCityLock(entry.idx, msg.tileId);
+        else if (game && msg.type === 'loanBorrow') hostBorrowLoan(entry.idx);
+        else if (game && msg.type === 'loanRepay') hostRepayLoan(entry.idx);
         else if (game && msg.type === 'tradePropose') hostReceiveTrade(msg.trade);
         else if (game && msg.type === 'tradeAnswer' && game.pendingTrade && game.pendingTrade.toId === entry.idx) {
           if (msg.accept) executeTrade(game.pendingTrade);
@@ -1501,12 +2372,26 @@
   });
 
   el.btnStartOnline.addEventListener('click', () => {
-    const configs = [{ name: myOnlineName(), isBot: false }, ...guestConns.map((g) => ({ name: g.name, isBot: false })), ...onlineBots];
+    let raw = [
+      { name: myOnlineName(), isBot: false, connRef: null },
+      ...guestConns.map((g) => ({ name: g.name, isBot: false, connRef: g })),
+      ...onlineBots.map((b) => ({ name: b.name, isBot: true, connRef: null }))
+    ];
     const mins = Number(el.onlineTimer?.value || 0);
+    const feats = readSetupFeatures('online');
+    const paired = feats.teamMode ? arrangeTeamConfigs(raw) : raw;
+    // টিম মোডে বট মাঝখানে ঢুকলে গেস্টের সঠিক player index আপডেট করে পাঠানো
+    paired.forEach((item, newIdx) => {
+      if (item.connRef) {
+        item.connRef.idx = newIdx;
+        try { item.connRef.conn.send({ type: 'welcome', idx: newIdx }); } catch (_) {}
+      }
+    });
+    const configs = paired.map((p) => ({ name: p.name, isBot: p.isBot }));
     el.waitingModal.classList.add('hidden');
     el.onlineBadge.textContent = `রুম ${roomCode}`; el.onlineBadge.classList.remove('hidden');
     showScreen('game');
-    game = createGameState(configs, mins);
+    game = createGameState(configs, mins, feats);
     startMatchTimer();
     syncAll();
     maybeBotAct();
@@ -1531,7 +2416,7 @@
           showReactionBurst(msg.emoji, msg.name);
         } else if (msg.type === 'state') {
           const hadTimer = !!game?.timerEndAt;
-          game = msg.state; pendingCard = msg.pendingCard || null;
+          game = normalizeGameState(msg.state); pendingCard = msg.pendingCard || null;
           showScreen('game');
           if (!hadTimer && game.timerEndAt) startMatchTimer();
           if (!msg.quiet) {
@@ -1582,8 +2467,10 @@
       configs.push({ name: (nameInputs[i].value || '').trim() || `প্লেয়ার ${i + 1}`, isBot: typeInputs[i].value === 'bot' });
     }
     const mins = Number(el.matchTimer?.value || 0);
+    const feats = readSetupFeatures('local');
+    const finalConfigs = feats.teamMode ? arrangeTeamConfigs(configs) : configs;
     showScreen('game');
-    game = createGameState(configs, mins);
+    game = createGameState(finalConfigs, mins, feats);
     startMatchTimer();
     syncAll(); maybeBotAct();
   }
@@ -1593,7 +2480,7 @@
       const saved = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
       if (!saved || !saved.game) return;
       cleanupPeer(); mode = 'local'; role = 'host'; myPeerIdx = 0;
-      game = saved.game; pendingCard = saved.pendingCard || null;
+      game = normalizeGameState(saved.game); pendingCard = saved.pendingCard || null;
       if (saved.timerRemainingSec > 0) game.timerEndAt = Date.now() + saved.timerRemainingSec * 1000;
       showScreen('game'); startMatchTimer(); render(); maybeBotAct();
       showToast('আগের খেলা আবার শুরু হয়েছে!');
@@ -1604,8 +2491,9 @@
     stopMatchTimer();
     clearTimeout(botTimer); cleanupPeer();
     game = null; pendingCard = null;
+    el.roundPill.classList.add('hidden');
     el.timerPill.classList.add('hidden');
-    ['waitingModal', 'buyModal', 'auctionModal', 'tradeModal', 'tradeOfferModal', 'inspectModal', 'cardModal', 'propsModal', 'newsModal', 'lbModal', 'winnerModal'].forEach((k) => el[k].classList.add('hidden'));
+    ['waitingModal', 'buyModal', 'premoveModal', 'totoModal', 'rentModal', 'lotteryModal', 'powerModal', 'bankModal', 'auctionModal', 'tradeModal', 'tradeOfferModal', 'inspectModal', 'cardModal', 'propsModal', 'newsModal', 'lbModal', 'winnerModal'].forEach((k) => el[k].classList.add('hidden'));
     refreshResumeBtn();
     showScreen('lobby');
   }
@@ -1617,7 +2505,7 @@
     el.winnerModal.classList.add('hidden');
     if (mode === 'local') launchLocalMatch();
     else if (role === 'host') {
-      game = createGameState(game.players.map((p) => ({ name: p.name, isBot: p.isBot })), game.timerMinutes || 0);
+      game = createGameState(game.players.map((p) => ({ name: p.name, isBot: p.isBot })), game.timerMinutes || 0, game.features || defaultFeatures());
       startMatchTimer(); syncAll(); maybeBotAct();
     }
   });
@@ -1674,6 +2562,97 @@
     else { addLog('ট্রেড প্রস্তাব বাতিল করা হয়েছে।'); game.pendingTrade = null; syncAll(); }
   });
 
+  el.btnPremoveGo.addEventListener('click', () => (mode === 'online' && role === 'guest' ? sendHost({ type: 'premoveGo' }) : hostProceedMove()));
+  el.btnPremoveReroll.addEventListener('click', () => (mode === 'online' && role === 'guest' ? sendHost({ type: 'premoveReroll' }) : hostRerollWithCard()));
+  el.btnTotoBack.addEventListener('click', () => (mode === 'online' && role === 'guest' ? sendHost({ type: 'toto', delta: -1 }) : hostTotoChoice(-1)));
+  el.btnTotoFwd.addEventListener('click', () => (mode === 'online' && role === 'guest' ? sendHost({ type: 'toto', delta: 1 }) : hostTotoChoice(1)));
+  el.btnTotoStay.addEventListener('click', () => (mode === 'online' && role === 'guest' ? sendHost({ type: 'toto', delta: 0 }) : hostTotoChoice(0)));
+  el.btnRentBargain.addEventListener('click', () => (mode === 'online' && role === 'guest' ? sendHost({ type: 'rentBargain' }) : hostRentBargain(game.pendingRent.payerId)));
+  el.btnRentWaive.addEventListener('click', () => (mode === 'online' && role === 'guest' ? sendHost({ type: 'rentWaive' }) : hostRentWaive(game.pendingRent.payerId)));
+  el.btnRentPay.addEventListener('click', () => (mode === 'online' && role === 'guest' ? sendHost({ type: 'rentPay' }) : hostRentPay(game.pendingRent.payerId)));
+  el.btnLotteryPlay.addEventListener('click', () => (mode === 'online' && role === 'guest' ? sendHost({ type: 'lotteryPlay' }) : hostLotteryPlay(game.pendingLottery.pIdx)));
+  el.btnLotterySkip.addEventListener('click', () => (mode === 'online' && role === 'guest' ? sendHost({ type: 'lotteryClose' }) : hostLotteryClose(game.pendingLottery.pIdx)));
+
+  function renderPowerModal() {
+    if (!game) return;
+    const pIdx = mode === 'online' ? myPeerIdx : game.turn;
+    const p = game.players[pIdx];
+    el.powerOwnerLine.textContent = `${p.badge} ${p.name}-এর পাওয়ার কার্ড:`;
+    el.lockPickerWrap.classList.add('hidden');
+    const cards = p.powerCards || [];
+    el.powerList.innerHTML = cards.length === 0
+      ? '<div class="modal-sub" style="text-align:center">আপনার কোনো পাওয়ার কার্ড বাকি নেই।</div>'
+      : cards.map((k) => {
+          const d = POWER_CARD_DEFS[k];
+          const isLock = k === 'cityLock';
+          const canUseLock = isLock && pIdx === game.turn && game.winner === null;
+          return `<div class="power-card-row">
+            <div><div class="prop-title">${d.icon} ${d.name}</div><div class="prop-sub">${d.desc}</div></div>
+            ${canUseLock ? '<button class="btn btn-sm btn-maroon btn-open-lock" type="button">লক করুন</button>' : ''}
+          </div>`;
+        }).join('');
+    el.powerList.querySelectorAll('.btn-open-lock').forEach((btn) => btn.addEventListener('click', () => {
+      const targets = TILES.filter((t) => t.type === 'city' && game.props[t.id].owner !== null && game.props[t.id].owner !== pIdx && !isTeammate(pIdx, game.props[t.id].owner) && !isCityLocked(t));
+      el.lockPickerList.innerHTML = targets.length === 0
+        ? '<div class="prop-sub">লক করার মতো প্রতিপক্ষের কোনো শহর নেই।</div>'
+        : targets.map((t) => `<button class="btn btn-sm btn-outline btn-pick-lock" data-tid="${t.id}" type="button">🔒 ${t.name} (${game.players[game.props[t.id].owner].name})</button>`).join('');
+      el.lockPickerWrap.classList.remove('hidden');
+      el.lockPickerList.querySelectorAll('.btn-pick-lock').forEach((b) => b.addEventListener('click', () => {
+        const tid = Number(b.dataset.tid);
+        if (mode === 'online' && role === 'guest') sendHost({ type: 'cityLock', tileId: tid });
+        else hostUseCityLock(pIdx, tid);
+      }));
+    }));
+  }
+  el.btnPowerCards.addEventListener('click', () => { renderPowerModal(); el.powerModal.classList.remove('hidden'); });
+  el.btnClosePower.addEventListener('click', () => el.powerModal.classList.add('hidden'));
+
+  el.btnPowerCards.addEventListener('click', () => { renderPowerModal(); el.powerModal.classList.remove('hidden'); });
+  el.btnClosePower.addEventListener('click', () => el.powerModal.classList.add('hidden'));
+
+  function renderBankModal() {
+    if (!game) return;
+    const pIdx = mode === 'online' ? myPeerIdx : game.turn;
+    const p = game.players[pIdx];
+    el.bankOwnerLine.textContent = `${p.badge} ${p.name} — নগদ: ₹${p.cash.toLocaleString('en-IN')}`;
+    el.loanSection.classList.toggle('hidden', !game.features?.mahajonLoan);
+    if (game.features?.mahajonLoan) {
+      el.loanStatus.textContent = p.loan > 0
+        ? `চলমান ঋণ: ₹${p.loan} (প্রতিবার শুরু পার হলে ₹${LOAN_INTEREST} সুদ)`
+        : `কোনো ঋণ নেই। চাইলে ₹${LOAN_AMOUNT} ঋণ নিতে পারেন।`;
+      el.btnLoanBorrow.disabled = p.loan > 0 || pIdx !== game.turn || game.winner !== null;
+      el.btnLoanRepay.disabled = p.loan <= 0 || p.cash < LOAN_AMOUNT || pIdx !== game.turn || game.winner !== null;
+    }
+    el.missionSection.classList.toggle('hidden', !game.features?.secretMission);
+    if (game.features?.secretMission && p.mission) {
+      const m = p.mission;
+      el.missionContent.innerHTML = `<div><strong>${m.title}</strong> ${m.done ? '✅ (পূরণ হয়েছে!)' : ''}</div><div style="margin-top:4px">${m.desc}</div>`;
+      if (mode === 'local') {
+        el.missionCoverName.textContent = p.name;
+        el.missionCover.classList.remove('hidden');
+        el.missionContent.classList.add('hidden');
+      } else {
+        el.missionCover.classList.add('hidden');
+        el.missionContent.classList.remove('hidden');
+      }
+    }
+  }
+  el.btnExtraPanel.addEventListener('click', () => { renderBankModal(); el.bankModal.classList.remove('hidden'); });
+  el.btnCloseBank.addEventListener('click', () => { el.missionContent.classList.add('hidden'); el.bankModal.classList.add('hidden'); });
+  el.btnMissionReveal.addEventListener('click', () => { el.missionCover.classList.add('hidden'); el.missionContent.classList.remove('hidden'); });
+  el.btnLoanBorrow.addEventListener('click', () => {
+    const pIdx = mode === 'online' ? myPeerIdx : game.turn;
+    if (mode === 'online' && role === 'guest') sendHost({ type: 'loanBorrow' });
+    else hostBorrowLoan(pIdx);
+    renderBankModal();
+  });
+  el.btnLoanRepay.addEventListener('click', () => {
+    const pIdx = mode === 'online' ? myPeerIdx : game.turn;
+    if (mode === 'online' && role === 'guest') sendHost({ type: 'loanRepay' });
+    else hostRepayLoan(pIdx);
+    renderBankModal();
+  });
+
   const openProps = () => { renderPropsModal(); el.propsModal.classList.remove('hidden'); };
   el.btnMyProps.addEventListener('click', openProps); el.dockProps.addEventListener('click', openProps);
   el.btnCloseProps.addEventListener('click', () => el.propsModal.classList.add('hidden'));
@@ -1681,7 +2660,7 @@
   el.btnCloseNews.addEventListener('click', () => el.newsModal.classList.add('hidden'));
   el.btnCloseInspect.addEventListener('click', () => el.inspectModal.classList.add('hidden'));
 
-  [el.inspectModal, el.propsModal, el.newsModal, el.tradeModal, el.lbModal].forEach((m) => {
+  [el.inspectModal, el.propsModal, el.newsModal, el.tradeModal, el.lbModal, el.powerModal, el.bankModal].forEach((m) => {
     m.addEventListener('click', (e) => { if (e.target === m) m.classList.add('hidden'); });
   });
 

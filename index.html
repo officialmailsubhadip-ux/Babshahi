@@ -76,6 +76,21 @@
               <option value="30">দ্রুত — ৩০ মিনিট</option>
             </select>
           </div>
+          <div class="feature-toggles" id="local-features">
+            <div class="ft-title">⚙️ নতুন নিয়ম ও ফিচার (চালু / বন্ধ)</div>
+            <label class="ft-item"><input type="checkbox" id="ft-local-pujo" checked /> <span>🪔 পুজো অফার (প্রতি ৫ রাউন্ডে ২× ভাড়া)</span></label>
+            <label class="ft-item"><input type="checkbox" id="ft-local-bandh" checked /> <span>🚫 বন্ধ (প্রতি ৭ রাউন্ডে ১ রাজ্যে ভাড়া বন্ধ)</span></label>
+            <label class="ft-item"><input type="checkbox" id="ft-local-jailfreeze" checked /> <span>⛓️ জেলে ভাড়া বন্ধ</span></label>
+            <label class="ft-item"><input type="checkbox" id="ft-local-jamai" checked /> <span>🎉 জামাই আদর (নিজের শহরে +₹500)</span></label>
+            <label class="ft-item"><input type="checkbox" id="ft-local-powercards" checked /> <span>⚡ পাওয়ার কার্ড (প্রত্যেকের ২টি)</span></label>
+            <label class="ft-item"><input type="checkbox" id="ft-local-toto" checked /> <span>🛺 টোটো রাইড (₹300-এ ±১ ঘর)</span></label>
+            <label class="ft-item"><input type="checkbox" id="ft-local-daradari" checked /> <span>🤝 দরাদরি (ভাড়ায় ছক্কা ডুয়েল)</span></label>
+            <label class="ft-item"><input type="checkbox" id="ft-local-clublottery" checked /> <span>🎰 ক্লাব লটারি (₹500 বাজি → ₹2,500)</span></label>
+            <label class="ft-item"><input type="checkbox" id="ft-local-loan" checked /> <span>🏦 মহাজন ঋণ (₹3,000, সুদ ₹300)</span></label>
+            <label class="ft-item"><input type="checkbox" id="ft-local-mission" checked /> <span>🎯 গোপন মিশন (পুরস্কার ₹3,000)</span></label>
+            <label class="ft-item"><input type="checkbox" id="ft-local-team" /> <span>🛡️ টিম মোড (২ বনাম ২ — কম থাকলে বট জুড়বে)</span></label>
+            <label class="ft-item"><input type="checkbox" id="ft-local-quick" /> <span>⚡ দ্রুত ম্যাচ (২০ রাউন্ডে শেষ)</span></label>
+          </div>
           <div id="player-setup-list" class="player-setup-list"></div>
           <button id="btn-start-local" class="btn btn-gold btn-lg shimmer-btn" type="button">🎲 নতুন খেলা শুরু করুন</button>
         </div>
@@ -92,6 +107,21 @@
               <option value="20">দ্রুত — ২০ মিনিট</option>
               <option value="30">দ্রুত — ৩০ মিনিট</option>
             </select>
+          </div>
+          <div class="feature-toggles" id="online-features">
+            <div class="ft-title">⚙️ নতুন নিয়ম ও ফিচার (চালু / বন্ধ)</div>
+            <label class="ft-item"><input type="checkbox" id="ft-online-pujo" checked /> <span>🪔 পুজো অফার (প্রতি ৫ রাউন্ডে ২× ভাড়া)</span></label>
+            <label class="ft-item"><input type="checkbox" id="ft-online-bandh" checked /> <span>🚫 বন্ধ (প্রতি ৭ রাউন্ডে ১ রাজ্যে ভাড়া বন্ধ)</span></label>
+            <label class="ft-item"><input type="checkbox" id="ft-online-jailfreeze" checked /> <span>⛓️ জেলে ভাড়া বন্ধ</span></label>
+            <label class="ft-item"><input type="checkbox" id="ft-online-jamai" checked /> <span>🎉 জামাই আদর (নিজের শহরে +₹500)</span></label>
+            <label class="ft-item"><input type="checkbox" id="ft-online-powercards" checked /> <span>⚡ পাওয়ার কার্ড (প্রত্যেকের ২টি)</span></label>
+            <label class="ft-item"><input type="checkbox" id="ft-online-toto" checked /> <span>🛺 টোটো রাইড (₹300-এ ±১ ঘর)</span></label>
+            <label class="ft-item"><input type="checkbox" id="ft-online-daradari" checked /> <span>🤝 দরাদরি (ভাড়ায় ছক্কা ডুয়েল)</span></label>
+            <label class="ft-item"><input type="checkbox" id="ft-online-clublottery" checked /> <span>🎰 ক্লাব লটারি (₹500 বাজি → ₹2,500)</span></label>
+            <label class="ft-item"><input type="checkbox" id="ft-online-loan" checked /> <span>🏦 মহাজন ঋণ (₹3,000, সুদ ₹300)</span></label>
+            <label class="ft-item"><input type="checkbox" id="ft-online-mission" checked /> <span>🎯 গোপন মিশন (পুরস্কার ₹3,000)</span></label>
+            <label class="ft-item"><input type="checkbox" id="ft-online-team" /> <span>🛡️ টিম মোড (২ বনাম ২ — কম থাকলে বট জুড়বে)</span></label>
+            <label class="ft-item"><input type="checkbox" id="ft-online-quick" /> <span>⚡ দ্রুত ম্যাচ (২০ রাউন্ডে শেষ)</span></label>
           </div>
           <button id="btn-create-room" class="btn btn-maroon btn-lg shimmer-btn" type="button">🏠 নতুন রুম তৈরি করুন</button>
           <div class="or-line"><span>অথবা রুমে যোগ দিন</span></div>
@@ -111,11 +141,11 @@
       </div>
     </section>
 
-    <!-- ৬-ধাপের অ্যানিমেটেড নিয়মাবলী -->
+    <!-- ৯-ধাপের অ্যানিমেটেড নিয়মাবলী -->
     <div id="tour-modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="নিয়মাবলী">
       <div class="modal-card tour-card">
         <div class="tour-header">
-          <span class="tour-pill" id="tour-step-label">ধাপ ১ / ৬</span>
+          <span class="tour-pill" id="tour-step-label">ধাপ ১ / ৯</span>
           <button id="btn-tour-skip" class="tour-skip" type="button">এড়িয়ে যান ✕</button>
         </div>
         <div class="tour-progress-bar"><div class="tour-progress-fill" id="tour-progress-fill"></div></div>
@@ -176,13 +206,49 @@
               <p>২৮টি বাংলা কার্ডে লটারি, ডিভিডেন্ড, মুক্তির কার্ড বা জরিমানা—যে কোনো সময় খেলার মোড় ঘুরে যেতে পারে!</p>
             </div>
             <div class="tour-slide">
+              <div class="demo-stage stage-events">
+                <div class="demo-event-row">
+                  <div class="demo-ev-chip ev-pujo">🪔 পুজো অফার<br/><small>২× ভাড়া (২ রাউন্ড)</small></div>
+                  <div class="demo-ev-chip ev-bandh">🚫 বন্ধ<br/><small>ভাড়া বন্ধ (১ রাউন্ড)</small></div>
+                </div>
+                <div class="demo-ev-chip ev-jail">⛓️ মালিক জেলে থাকলে কোনো ভাড়া নেই!</div>
+              </div>
+              <h3>পুজো অফার, বন্ধ, জামাই আদর ও কর</h3>
+              <p>প্রতি <strong>৫ রাউন্ডে</strong> ১ শহরে <strong>২× পুজো অফার</strong>। প্রতি <strong>৭ রাউন্ডে</strong> ১ রাজ্যে ১ রাউন্ড <strong>বন্ধ</strong> (পুজোর ওপর প্রাধান্য)। নিজের শহরে পড়লে <strong>জামাই আদর (+₹500)</strong>, মালিক জেলে থাকলে ভাড়া বন্ধ, আর <strong>প্রপার্টি বেশি হলে করও বেশি</strong>!</p>
+            </div>
+            <div class="tour-slide">
+              <div class="demo-stage stage-events">
+                <div class="demo-event-row">
+                  <div class="demo-ev-chip ev-pujo">⚡ পাওয়ার কার্ড<br/><small>ভাড়া মাফ · আবার ডাইস · লক</small></div>
+                  <div class="demo-ev-chip ev-bandh">🤝 দরাদরি<br/><small>১ ছক্কা: ৫০% বা ১৫০%</small></div>
+                </div>
+                <div class="demo-event-row">
+                  <div class="demo-ev-chip ev-jail" style="width:auto">🛺 টোটো রাইড<br/><small>₹300-এ ±১ ঘর</small></div>
+                  <div class="demo-ev-chip ev-pujo">🎰 ক্লাব লটারি<br/><small>ডাবলে ₹2,500!</small></div>
+                </div>
+              </div>
+              <h3>পাওয়ার কার্ড, টোটো, দরাদরি ও লটারি</h3>
+              <p>প্রত্যেকে ২টি সিঙ্গেল-ইউজ <strong>পাওয়ার কার্ড</strong> পাবেন! ছক্কার পর ₹300 দিয়ে <strong>টোটো</strong> করে ±১ ঘর সরতে পারবেন, ভাড়া দেওয়ার আগে <strong>দরাদরি</strong>, আর ক্লাবে ₹500 বাজি ধরে ডাবলে <strong>₹2,500 লটারি</strong> জিতুন!</p>
+            </div>
+            <div class="tour-slide">
+              <div class="demo-stage stage-events">
+                <div class="demo-event-row">
+                  <div class="demo-ev-chip ev-pujo">🏦 মহাজন ঋণ<br/><small>₹3,000 · সুদ ₹300/রা.</small></div>
+                  <div class="demo-ev-chip ev-bandh">🎯 গোপন মিশন<br/><small>পূরণ করলে ₹3,000!</small></div>
+                </div>
+                <div class="demo-ev-chip ev-jail">🛡️ ২ বনাম ২ টিম মোড: সঙ্গীর শহরে কোনো ভাড়া নেই!</div>
+              </div>
+              <h3>মহাজন ঋণ, গোপন মিশন ও টিম মোড</h3>
+              <p>টাকা লাগলে <strong>₹3,000 ঋণ</strong> নিন (শুরু পার হলে ₹300 সুদ)। প্রতিটি খেলোয়াড়ের ১টি <strong>গোপন মিশন</strong> থাকে—পূরণ করলেই <strong>₹3,000</strong>! আর <strong>৪ জনের টিম মোডে</strong> (২ বনাম ২) সঙ্গীর শহরে ভাড়া লাগবে না।</p>
+            </div>
+            <div class="tour-slide">
               <div class="demo-stage stage-win">
                 <div class="demo-jail-chips"><span>🎲 ডাবল</span><span>₹500</span><span>🗝️ কার্ড</span></div>
                 <div class="demo-trophy">🏆</div>
-                <div class="demo-win-label">শেষ পর্যন্ত টিকে থাকলেই চ্যাম্পিয়ন!</div>
+                <div class="demo-win-label">২০ রাউন্ড দ্রুত ম্যাচ বা শেষ পর্যন্ত লড়াই!</div>
               </div>
-              <h3>জেল, বন্ধক ও টাইমার মোড</h3>
-              <p>টাকা কমলে প্রপার্টি <strong>বন্ধক</strong> দিন। <strong>দ্রুত ম্যাচ (১০–৩০ মি.)</strong> মোডে সময় শেষে সবচেয়ে বেশি মোট সম্পদ থাকলেই বিজয়ী!</p>
+              <h3>জেল, বন্ধক ও দ্রুত ম্যাচ</h3>
+              <p>টাকা কমলে প্রপার্টি <strong>বন্ধক</strong> দিন। <strong>দ্রুত ম্যাচ (২০ রাউন্ড)</strong> চালু থাকলে রাউন্ড শেষে সর্বোচ্চ <strong>মোট সম্পদ</strong> (নগদ + প্রপার্টি দাম [বন্ধক হলে অর্ধেক] + বাড়ি খরচ − ঋণ) থাকলেই বিজয়ী!</p>
             </div>
           </div>
         </div>
@@ -218,10 +284,13 @@
         <div class="top-left">
           <button id="btn-home" class="icon-btn" type="button" title="লবিতে ফিরুন">🏠</button>
           <span class="top-title">ব্যবসায়ী</span>
+          <span id="round-pill" class="round-pill hidden">রাউন্ড ১</span>
           <span id="timer-pill" class="timer-pill hidden">⏱️ 15:00</span>
           <span id="online-badge" class="badge-pill hidden">রুম</span>
         </div>
         <div class="top-right">
+          <button id="btn-power-cards" class="btn btn-sm btn-outline" type="button" title="পাওয়ার কার্ড">⚡ <span id="power-badge">0</span></button>
+          <button id="btn-extra-panel" class="btn btn-sm btn-outline" type="button" title="মহাজন ঋণ ও গোপন মিশন">🏦</button>
           <button id="btn-trade-desk" class="btn btn-sm btn-outline desk-only" type="button">🤝 ট্রেড</button>
           <button id="btn-my-props" class="btn btn-sm btn-gold desk-only" type="button">🏘️ প্রপার্টি</button>
           <button id="btn-open-rules" class="btn btn-sm btn-outline desk-only" type="button">📜 নিয়ম</button>
@@ -244,6 +313,7 @@
               </div>
 
               <div class="club-pot-box">ক্লাব পট: <strong id="club-pot">₹0</strong></div>
+              <div id="event-banners" class="event-banners"></div>
               <div id="turn-banner" class="turn-banner">কার দান: প্লেয়ার ১</div>
 
               <div class="dice-area">
@@ -456,6 +526,115 @@
           <button id="btn-close-lb" class="icon-btn" type="button">✕</button>
         </div>
         <div id="leaderboard-list" class="props-list"></div>
+      </div>
+    </div>
+
+    <!-- প্রাক-চলন মডাল (আবার ডাইস পাওয়ার কার্ড) -->
+    <div id="premove-modal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <h2>🎲 ছক্কা পড়েছে!</h2>
+        <p id="premove-desc" class="modal-sub"></p>
+        <div class="modal-actions">
+          <button id="btn-premove-go" class="btn btn-gold shimmer-btn" type="button">এগোন →</button>
+          <button id="btn-premove-reroll" class="btn btn-maroon" type="button">🔄 আবার ডাইস (কার্ড)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- টোটো রাইড মডাল -->
+    <div id="toto-modal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <h2>🛺 টোটো রাইড?</h2>
+        <p id="toto-desc" class="modal-sub"></p>
+        <div class="modal-actions" style="flex-direction:column">
+          <div style="display:flex;gap:8px;width:100%">
+            <button id="btn-toto-back" class="btn btn-outline" style="flex:1" type="button">← ১ ঘর পিছনে (₹300)</button>
+            <button id="btn-toto-fwd" class="btn btn-outline" style="flex:1" type="button">১ ঘর সামনে → (₹300)</button>
+          </div>
+          <button id="btn-toto-stay" class="btn btn-gold shimmer-btn" style="width:100%" type="button">এখানেই থাকুন (বিনামূল্যে)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ভাড়া পরিশোধ / দরাদরি / ভাড়া মাফ মডাল -->
+    <div id="rent-modal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-card deed-card">
+        <div class="deed-art-wrap">
+          <img id="rent-art" class="deed-art" src="./assets/cities/kolkata.svg" alt="" />
+          <div id="rent-ribbon" class="deed-ribbon">
+            <div id="rent-header" class="deed-header">শহর</div>
+            <div id="rent-state" class="deed-state">রাজ্য</div>
+          </div>
+        </div>
+        <div class="auc-body">
+          <div id="rent-summary" class="deed-details" style="margin:0 0 10px"></div>
+          <div id="rent-duel-box" class="duel-box hidden"></div>
+          <div class="modal-actions" style="margin-top:8px">
+            <button id="btn-rent-pay" class="btn btn-maroon" type="button">💸 ভাড়া দিন</button>
+            <button id="btn-rent-bargain" class="btn btn-gold" type="button">🤝 দরাদরি</button>
+            <button id="btn-rent-waive" class="btn btn-outline" type="button">🛡️ ভাড়া মাফ</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ক্লাব লটারি মডাল -->
+    <div id="lottery-modal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <h2>🎰 ক্লাব লটারি!</h2>
+        <p class="modal-sub">₹500 বাজি রেখে ২টি ছক্কা চালুন—<strong>ডাবল</strong> পড়লে পাবেন <strong>₹2,500</strong>! না পড়লে ₹500 ক্লাব পটে যাবে।</p>
+        <div id="lottery-result" class="duel-box hidden"></div>
+        <div class="modal-actions">
+          <button id="btn-lottery-play" class="btn btn-gold shimmer-btn" type="button">🎰 ₹500 বাজি ধরুন</button>
+          <button id="btn-lottery-skip" class="btn btn-outline" type="button">না, বাদ দিন</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- পাওয়ার কার্ড ও শহর লক মডাল -->
+    <div id="power-modal" class="modal sheet-modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-card props-card sheet-card">
+        <div class="sheet-handle"></div>
+        <div class="modal-head-row">
+          <h2>⚡ পাওয়ার কার্ড</h2>
+          <button id="btn-close-power" class="icon-btn" type="button">✕</button>
+        </div>
+        <p id="power-owner-line" class="modal-sub"></p>
+        <div id="power-list" class="props-list"></div>
+        <div id="lock-picker-wrap" class="hidden" style="margin-top:10px">
+          <div class="field-label" style="margin-bottom:6px">কোন শহরটি ২ রাউন্ডের জন্য লক করবেন?</div>
+          <div id="lock-picker-list" class="props-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- মহাজন ঋণ ও গোপন মিশন মডাল -->
+    <div id="bank-modal" class="modal sheet-modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-card props-card sheet-card">
+        <div class="sheet-handle"></div>
+        <div class="modal-head-row">
+          <h2>🏦 মহাজন ও গোপন মিশন</h2>
+          <button id="btn-close-bank" class="icon-btn" type="button">✕</button>
+        </div>
+        <p id="bank-owner-line" class="modal-sub"></p>
+
+        <div id="loan-section" class="bank-section">
+          <h3>🏦 মহাজন ঋণ</h3>
+          <div id="loan-status" class="modal-sub" style="margin:4px 0 8px"></div>
+          <div class="modal-actions" style="margin-top:4px">
+            <button id="btn-loan-borrow" class="btn btn-gold btn-sm" type="button">₹3,000 ঋণ নিন</button>
+            <button id="btn-loan-repay" class="btn btn-maroon btn-sm" type="button">₹3,000 পরিশোধ করুন</button>
+          </div>
+        </div>
+
+        <div id="mission-section" class="bank-section" style="margin-top:10px">
+          <h3>🎯 গোপন মিশন (পুরস্কার ₹3,000)</h3>
+          <div id="mission-cover" class="mission-cover hidden">
+            <p class="modal-sub" style="margin:4px 0 8px">🔒 শুধু <strong id="mission-cover-name"></strong> দেখবেন!</p>
+            <button id="btn-mission-reveal" class="btn btn-maroon btn-sm" type="button">👁️ ট্যাপ করে দেখুন</button>
+          </div>
+          <div id="mission-content" class="mission-content hidden"></div>
+        </div>
       </div>
     </div>
 
