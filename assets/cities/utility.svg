@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 120" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky-util" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#283618"/>
+      <stop offset="100%" stop-color="#ffd166"/>
+    </linearGradient>
+    <linearGradient id="fade-util" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#000" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#1f0f0a" stop-opacity="0.35"/>
+    </linearGradient>
+  </defs>
+  <rect width="220" height="120" fill="url(#sky-util)"/>
+  <circle cx="160" cy="34" r="16" fill="#ffe394" opacity="0.92"/>
+  <circle cx="160" cy="34" r="24" fill="#ffe394" opacity="0.22"/>
+  
+    <polygon points="122,12 72,68 106,68 96,110 150,52 114,52" fill="#ffe066" stroke="#c97a00" stroke-width="4" stroke-linejoin="round"/>
+  
+  <rect width="220" height="120" fill="url(#fade-util)"/>
+</svg>

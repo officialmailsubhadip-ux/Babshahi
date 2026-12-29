@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 120" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky-rail" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#22334f"/>
+      <stop offset="100%" stop-color="#f4a261"/>
+    </linearGradient>
+    <linearGradient id="fade-rail" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#000" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#1f0f0a" stop-opacity="0.35"/>
+    </linearGradient>
+  </defs>
+  <rect width="220" height="120" fill="url(#sky-rail)"/>
+  <circle cx="160" cy="34" r="16" fill="#ffe394" opacity="0.92"/>
+  <circle cx="160" cy="34" r="24" fill="#ffe394" opacity="0.22"/>
+  
+    <rect x="0" y="96" width="220" height="24" fill="#3a2c22"/>
+    <line x1="0" y1="98" x2="220" y2="98" stroke="#e6d5b8" stroke-width="3"/>
+    <rect x="34" y="60" width="52" height="36" rx="5" fill="#1e6fb8"/>
+    <rect x="90" y="54" width="90" height="42" rx="6" fill="#d93b3b"/>
+    <rect x="102" y="64" width="20" height="16" rx="2" fill="#ffe694"/>
+    <rect x="128" y="64" width="20" height="16" rx="2" fill="#ffe694"/>
+    <rect x="154" y="64" width="16" height="16" rx="2" fill="#ffe694"/>
+    <circle cx="52" cy="96" r="8" fill="#222" stroke="#ddd" stroke-width="2"/>
+    <circle cx="72" cy="96" r="8" fill="#222" stroke="#ddd" stroke-width="2"/>
+    <circle cx="110" cy="96" r="8" fill="#222" stroke="#ddd" stroke-width="2"/>
+    <circle cx="158" cy="96" r="8" fill="#222" stroke="#ddd" stroke-width="2"/>
+  
+  <rect width="220" height="120" fill="url(#fade-rail)"/>
+</svg>

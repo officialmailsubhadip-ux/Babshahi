@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 120" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky-hyd" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2c3e6b"/>
+      <stop offset="100%" stop-color="#f4a261"/>
+    </linearGradient>
+    <linearGradient id="fade-hyd" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#000" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#1f0f0a" stop-opacity="0.35"/>
+    </linearGradient>
+  </defs>
+  <rect width="220" height="120" fill="url(#sky-hyd)"/>
+  <circle cx="160" cy="34" r="16" fill="#ffe394" opacity="0.92"/>
+  <circle cx="160" cy="34" r="24" fill="#ffe394" opacity="0.22"/>
+  
+    <rect x="0" y="98" width="220" height="22" fill="#38291e"/>
+    <rect x="66" y="54" width="88" height="44" fill="#f7eed6"/>
+    <rect x="66" y="46" width="88" height="10" fill="#e6d3ad"/>
+    <path d="M88 98 V68 Q110 52 132 68 V98 Z" fill="#4f3526"/>
+    <rect x="52" y="24" width="15" height="74" fill="#fff8e8"/>
+    <rect x="153" y="24" width="15" height="74" fill="#fff8e8"/>
+    <circle cx="59.5" cy="21" r="8" fill="#ffffff"/>
+    <circle cx="160.5" cy="21" r="8" fill="#ffffff"/>
+    <rect x="78" y="30" width="10" height="20" fill="#efe2c4"/>
+    <rect x="132" y="30" width="10" height="20" fill="#efe2c4"/>
+    <circle cx="83" cy="28" r="5" fill="#fff8e8"/>
+    <circle cx="137" cy="28" r="5" fill="#fff8e8"/>
+  
+  <rect width="220" height="120" fill="url(#fade-hyd)"/>
+</svg>

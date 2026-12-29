@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 120" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky-jai" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8c2d52"/>
+      <stop offset="100%" stop-color="#f9c79b"/>
+    </linearGradient>
+    <linearGradient id="fade-jai" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#000" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#1f0f0a" stop-opacity="0.35"/>
+    </linearGradient>
+  </defs>
+  <rect width="220" height="120" fill="url(#sky-jai)"/>
+  <circle cx="160" cy="34" r="16" fill="#ffe394" opacity="0.92"/>
+  <circle cx="160" cy="34" r="24" fill="#ffe394" opacity="0.22"/>
+  
+    <rect x="0" y="100" width="220" height="20" fill="#632032"/>
+    <rect x="34" y="42" width="152" height="58" rx="4" fill="#e06d7a"/>
+    <rect x="54" y="28" width="112" height="18" rx="4" fill="#e67e8a"/>
+    <path d="M84 28 Q110 8 136 28 Z" fill="#f099a2"/>
+    <g fill="#6b1d35">
+      <rect x="44" y="50" width="12" height="14" rx="6"/><rect x="64" y="50" width="12" height="14" rx="6"/>
+      <rect x="84" y="50" width="12" height="14" rx="6"/><rect x="104" y="50" width="12" height="14" rx="6"/>
+      <rect x="124" y="50" width="12" height="14" rx="6"/><rect x="144" y="50" width="12" height="14" rx="6"/>
+      <rect x="164" y="50" width="12" height="14" rx="6"/>
+      <rect x="44" y="72" width="12" height="16" rx="6"/><rect x="64" y="72" width="12" height="16" rx="6"/>
+      <rect x="84" y="72" width="12" height="16" rx="6"/><rect x="104" y="72" width="12" height="16" rx="6"/>
+      <rect x="124" y="72" width="12" height="16" rx="6"/><rect x="144" y="72" width="12" height="16" rx="6"/>
+      <rect x="164" y="72" width="12" height="16" rx="6"/>
+    </g>
+    <path d="M34 42 H186 M34 67 H186 M54 28 H166" stroke="#fff0eb" stroke-width="2"/>
+  
+  <rect width="220" height="120" fill="url(#fade-jai)"/>
+</svg>

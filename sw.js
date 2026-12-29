@@ -1,4 +1,12 @@
-const CACHE_NAME = 'babshahi-v1.0.0';
+const CACHE_NAME = 'babshahi-v2.0.0';
+const CITY_SVGS = [
+  'siliguri','darjeeling','patna','bhubaneswar','guwahati',
+  'lucknow','indore','kochi','agra','varanasi','jaipur',
+  'chandigarh','surat','ahmedabad','pune','hyderabad',
+  'bengaluru','chennai','delhi','mumbai','kolkata',
+  'rail','air','utility','water'
+].map((n) => `./assets/cities/${n}.svg`);
+
 const APP_SHELL = [
   './',
   './index.html',
@@ -7,7 +15,8 @@ const APP_SHELL = [
   './manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
-  './icons/icon.svg'
+  './icons/icon.svg',
+  ...CITY_SVGS
 ];
 
 self.addEventListener('install', (e) => {

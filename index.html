@@ -3,8 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#7b1b22" />
+  <meta name="theme-color" content="#6e161d" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="ব্যবসায়ী" />
   <title>ব্যবসায়ী — ক্লাসিক ভারতীয় বোর্ড গেম</title>
   <link rel="manifest" href="./manifest.json" />
@@ -12,13 +13,18 @@
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <script src="./game.js" defer></script>
 </head>
 <body>
   <div id="app">
+    <!-- রাজকীয় আলোর কণা (Ambient particles) -->
+    <div id="ambient-layer" class="ambient-layer" aria-hidden="true"></div>
+    <!-- কনফেটি ক্যানভাস (উইনার / ক্লাব পট / বড় শহর কেনা) -->
+    <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
     <!-- লবি / শুরুর পর্দা -->
     <section id="lobby-screen" class="screen active">
       <div class="lobby-frame">
@@ -27,38 +33,46 @@
         <div class="alpona-corner bl"></div>
         <div class="alpona-corner br"></div>
 
+        <!-- হিরো স্লাইডার প্রিভিউ (কলকাতা, তাজমহল, মুম্বাই) -->
+        <div class="hero-strip" aria-hidden="true">
+          <img src="./assets/cities/kolkata.svg" alt="" class="hero-thumb t1" />
+          <img src="./assets/cities/agra.svg" alt="" class="hero-thumb t2" />
+          <img src="./assets/cities/mumbai.svg" alt="" class="hero-thumb t3" />
+        </div>
+
         <div class="lobby-emblem">₹</div>
         <h1 class="lobby-title">ব্যবসায়ী</h1>
         <p class="lobby-sub">ক্লাসিক ভারতীয় শহর, ব্যবসা ও ভাগ্যের বোর্ড গেম</p>
 
+        <button id="btn-show-tour-lobby" class="tour-chip" type="button">
+          ✨ অ্যানিমেটেড নিয়মাবলী দেখুন
+        </button>
+
         <div class="mode-tabs">
-          <button id="tab-local" class="tab-btn active" type="button">একই ফোনে / বটের সাথে</button>
-          <button id="tab-online" class="tab-btn" type="button">অনলাইনে বন্ধুদের সাথে</button>
+          <button id="tab-local" class="tab-btn active" type="button">একই ফোনে / বট</button>
+          <button id="tab-online" class="tab-btn" type="button">অনলাইন রুম</button>
         </div>
 
         <!-- লোকাল ও বট সেটআপ -->
         <div id="panel-local" class="setup-panel">
-          <label class="field-label" for="player-count">খেলোয়াড় সংখ্যা (২–৪ জন)</label>
-          <select id="player-count" class="select-input">
-            <option value="2">২ জন খেলোয়াড়</option>
-            <option value="3">৩ জন খেলোয়াড়</option>
-            <option value="4" selected>৪ জন খেলোয়াড়</option>
-          </select>
-
+          <div class="setup-top-row">
+            <label class="field-label" for="player-count">খেলোয়াড় সংখ্যা</label>
+            <select id="player-count" class="select-input compact-sel">
+              <option value="2">২ জন</option>
+              <option value="3">৩ জন</option>
+              <option value="4" selected>৪ জন</option>
+            </select>
+          </div>
           <div id="player-setup-list" class="player-setup-list"></div>
-
-          <button id="btn-start-local" class="btn btn-gold btn-lg" type="button">🎲 খেলা শুরু করুন</button>
+          <button id="btn-start-local" class="btn btn-gold btn-lg shimmer-btn" type="button">🎲 খেলা শুরু করুন</button>
         </div>
 
         <!-- অনলাইন মাল্টিপ্লেয়ার সেটআপ -->
         <div id="panel-online" class="setup-panel hidden">
           <label class="field-label" for="online-name">আপনার নাম</label>
           <input id="online-name" class="text-input" type="text" maxlength="16" placeholder="যেমন: রাহুল" />
-
-          <button id="btn-create-room" class="btn btn-maroon btn-lg" type="button">🏠 নতুন রুম তৈরি করুন</button>
-
+          <button id="btn-create-room" class="btn btn-maroon btn-lg shimmer-btn" type="button">🏠 নতুন রুম তৈরি করুন</button>
           <div class="or-line"><span>অথবা রুমে যোগ দিন</span></div>
-
           <div class="join-row">
             <input id="room-code-input" class="text-input code-input" type="text" inputmode="numeric" maxlength="4" placeholder="কোড" />
             <button id="btn-join-room" class="btn btn-gold" type="button">যোগ দিন</button>
@@ -67,12 +81,123 @@
         </div>
 
         <div class="lobby-footer">
-          <button id="btn-open-rules-lobby" class="btn btn-outline" type="button">📜 নিয়মাবলী</button>
-          <button id="btn-sound-lobby" class="btn btn-outline" type="button">🔊 শব্দ: চালু</button>
-          <button id="btn-install-app" class="btn btn-outline hidden" type="button">⬇️ অ্যাপ ইনস্টল</button>
+          <button id="btn-sound-lobby" class="btn btn-outline btn-sm" type="button">🔊 শব্দ: চালু</button>
+          <button id="btn-install-app" class="btn btn-outline btn-sm hidden" type="button">⬇️ অ্যাপ ইনস্টল</button>
         </div>
       </div>
     </section>
+
+    <!-- অ্যানিমেটেড নিয়মাবলী ওয়াকথ্রু (৬টি স্লাইড, স্বয়ংক্রিয় ও সোয়াইপযোগ্য) -->
+    <div id="tour-modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="নিয়মাবলী">
+      <div class="modal-card tour-card">
+        <div class="tour-header">
+          <span class="tour-pill" id="tour-step-label">ধাপ ১ / ৬</span>
+          <button id="btn-tour-skip" class="tour-skip" type="button">এড়িয়ে যান ✕</button>
+        </div>
+
+        <div class="tour-progress-bar">
+          <div class="tour-progress-fill" id="tour-progress-fill"></div>
+        </div>
+
+        <div class="tour-viewport" id="tour-viewport">
+          <div class="tour-track" id="tour-track">
+            <!-- স্লাইড ১: শুরু ও ₹15,000 -->
+            <div class="tour-slide">
+              <div class="demo-stage stage-start">
+                <div class="demo-go-tile">🚩<span>শুরু</span></div>
+                <div class="demo-token tok-hop">১</div>
+                <div class="demo-coin-burst c1">₹</div>
+                <div class="demo-coin-burst c2">₹</div>
+                <div class="demo-coin-burst c3">+₹1,500</div>
+                <div class="demo-wallet">💼 <strong>₹15,000</strong></div>
+              </div>
+              <h3>শুরু ও বেতন</h3>
+              <p>প্রত্যেক খেলোয়াড় <strong>₹15,000</strong> নিয়ে খেলা শুরু করবে। প্রতিবার <strong>“শুরু”</strong> ঘর পার হলেই পাবেন <strong>₹1,500</strong> বেতন!</p>
+            </div>
+
+            <!-- স্লাইড ২: ২টি ছক্কা ও ডাবল -->
+            <div class="tour-slide">
+              <div class="demo-stage stage-dice">
+                <div class="demo-dice-pair">
+                  <div class="demo-die d-a">৬</div>
+                  <div class="demo-die d-b">৬</div>
+                </div>
+                <div class="demo-double-tag">⚡ ডাবল! আরেকবার দান!</div>
+                <div class="demo-warn-tag">৩ বার ডাবল = 🚨 সোজা জেলে</div>
+              </div>
+              <h3>২টি লুডোর ছক্কা ও ডাবল</h3>
+              <p>ছক্কার যোগফল অনুযায়ী টোকেন এগোবে। দুটো ছক্কায় এক সংখ্যা পড়লে <strong>অতিরিক্ত দান</strong>—তবে পরপর <strong>৩ বার ডাবল</strong> হলে সরাসরি জেল!</p>
+            </div>
+
+            <!-- স্লাইড ৩: শহর কেনা ও ভাড়া -->
+            <div class="tour-slide">
+              <div class="demo-stage stage-buy">
+                <div class="demo-postcard">
+                  <img src="./assets/cities/kolkata.svg" alt="কলকাতা" />
+                  <div class="demo-pc-bar">কলকাতা · পশ্চিমবঙ্গ</div>
+                  <div class="demo-stamp">কেনা হলো!</div>
+                </div>
+                <div class="demo-rent-arrow">💸 <strong>-₹560 ভাড়া</strong></div>
+              </div>
+              <h3>শহর কেনা ও ভাড়া আদায়</h3>
+              <p>মালিকবিহীন শহরে দাঁড়ালে কিনে নিন। অন্য খেলোয়াড় আপনার শহরে এলেই তার থেকে স্বয়ংক্রিয়ভাবে <strong>ভাড়া</strong> আপনার অ্যাকাউন্টে জমা হবে!</p>
+            </div>
+
+            <!-- স্লাইড ৪: বাড়ি ও হোটেল -->
+            <div class="tour-slide">
+              <div class="demo-stage stage-build">
+                <div class="demo-houses-row">
+                  <span class="dh h1">🏠</span>
+                  <span class="dh h2">🏠</span>
+                  <span class="dh h3">🏠</span>
+                  <span class="dh h4">🏨</span>
+                </div>
+                <div class="demo-meter">
+                  <div class="demo-meter-fill"></div>
+                </div>
+                <div class="demo-rent-jump">ভাড়া: ₹560 → <strong>₹8,000!</strong></div>
+              </div>
+              <h3>বাড়ি ও হোটেল তৈরি</h3>
+              <p>একই রঙের সব শহর আপনার হলে <strong>“আমার প্রপার্টি”</strong> থেকে সর্বোচ্চ <strong>৩টি বাড়ি</strong> ও <strong>১টি হোটেল</strong> বানিয়ে ভাড়া বহুগুণ বাড়ান!</p>
+            </div>
+
+            <!-- স্লাইড ৫: চান্স ও কমিউনিটি চেস্ট -->
+            <div class="tour-slide">
+              <div class="demo-stage stage-flip">
+                <div class="demo-flip-card">
+                  <div class="demo-flip-face front">❓<span>চান্স</span></div>
+                  <div class="demo-flip-face back">🎰<span>₹2,000<br/>জিতলেন!</span></div>
+                </div>
+              </div>
+              <h3>চান্স ও কমিউনিটি চেস্ট</h3>
+              <p>২৮টি দারুণ বাংলা কার্ডে লটারি, ডিভিডেন্ড, মুক্তির কার্ড, অথবা হঠাৎ জরিমানা—যে কোনো সময় খেলার মোড় ঘুরে যেতে পারে!</p>
+            </div>
+
+            <!-- স্লাইড ৬: জেল, বন্ধক ও বিজয় -->
+            <div class="tour-slide">
+              <div class="demo-stage stage-win">
+                <div class="demo-jail-chips">
+                  <span>🎲 ডাবল</span>
+                  <span>₹500</span>
+                  <span>🗝️ কার্ড</span>
+                </div>
+                <div class="demo-trophy">🏆</div>
+                <div class="demo-win-label">শেষ পর্যন্ত টিকে থাকলেই বিজয়ী!</div>
+              </div>
+              <h3>জেল, বন্ধক ও বিজয়</h3>
+              <p>টাকার টান পড়লে প্রপার্টি <strong>বন্ধক</strong> রাখুন। জেলে থাকলে ডাবল, <strong>₹500 জরিমানা</strong> বা মুক্তির কার্ডে বেরোন। শেষ পর্যন্ত টিকে থাকলেই আপনিই <strong>চ্যাম্পিয়ন!</strong></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="tour-dots" id="tour-dots"></div>
+
+        <div class="tour-nav">
+          <button id="btn-tour-prev" class="btn btn-outline btn-sm" type="button">← আগে</button>
+          <button id="btn-tour-next" class="btn btn-gold btn-sm shimmer-btn" type="button">পরের →</button>
+        </div>
+      </div>
+    </div>
 
     <!-- অনলাইন ওয়েটিং রুম -->
     <div id="waiting-modal" class="modal hidden" role="dialog" aria-modal="true">
@@ -82,16 +207,15 @@
         <div id="host-room-code" class="room-code-big">----</div>
         <div id="waiting-players" class="waiting-players"></div>
         <div class="modal-actions">
-          <button id="btn-copy-code" class="btn btn-outline" type="button">কোড কপি করুন</button>
+          <button id="btn-copy-code" class="btn btn-outline btn-sm" type="button">কোড কপি</button>
           <button id="btn-start-online" class="btn btn-gold" type="button" disabled>খেলা শুরু করুন</button>
-          <button id="btn-cancel-room" class="btn btn-danger-soft" type="button">বাতিল</button>
+          <button id="btn-cancel-room" class="btn btn-danger-soft btn-sm" type="button">বাতিল</button>
         </div>
       </div>
     </div>
 
     <!-- মূল গেম স্ক্রিন -->
     <section id="game-screen" class="screen">
-      <!-- টপ বার -->
       <header class="top-bar">
         <div class="top-left">
           <button id="btn-home" class="icon-btn" type="button" title="লবিতে ফিরুন">🏠</button>
@@ -99,18 +223,19 @@
           <span id="online-badge" class="badge-pill hidden">রুম</span>
         </div>
         <div class="top-right">
-          <button id="btn-my-props" class="btn btn-sm btn-gold" type="button">🏘️ আমার প্রপার্টি</button>
-          <button id="btn-open-rules" class="btn btn-sm btn-outline" type="button">📜 নিয়মাবলী</button>
+          <button id="btn-my-props" class="btn btn-sm btn-gold desk-only" type="button">🏘️ আমার প্রপার্টি</button>
+          <button id="btn-open-rules" class="btn btn-sm btn-outline desk-only" type="button">📜 নিয়মাবলী</button>
           <button id="btn-sound-game" class="icon-btn" type="button" title="শব্দ চালু/বন্ধ">🔊</button>
         </div>
       </header>
 
-      <!-- বোর্ড + সাইড প্যানেল -->
+      <!-- মোবাইলের জন্য হরাইজন্টাল সোয়াইপেবল প্লেয়ার স্ট্রিপ -->
+      <div id="mobile-players-strip" class="mobile-players-strip" aria-label="খেলোয়াড়দের হিসাব"></div>
+
       <div class="game-layout">
         <!-- ৩৬ ঘরের বোর্ড -->
         <div class="board-wrap">
           <div id="board" class="board">
-            <!-- কেন্দ্র অংশ (row 2..9, col 2..9) -->
             <div class="board-center">
               <div class="center-alpona"></div>
               <div class="center-title-wrap">
@@ -119,76 +244,119 @@
               </div>
 
               <div class="club-pot-box">ক্লাব পট: <strong id="club-pot">₹0</strong></div>
-
               <div id="turn-banner" class="turn-banner">কার দান: প্লেয়ার ১</div>
 
-              <!-- ২টি লুডোর ছক্কা -->
               <div class="dice-area">
-                <div class="die" id="die-1" data-val="1"><span></span></div>
-                <div class="die" id="die-2" data-val="1"><span></span></div>
+                <div class="die" id="die-1" data-val="1"></div>
+                <div class="die" id="die-2" data-val="1"></div>
               </div>
 
-              <div id="center-actions" class="center-actions">
-                <button id="btn-roll" class="btn btn-gold btn-roll" type="button">🎲 ছক্কা চালো</button>
+              <div id="center-actions" class="center-actions desk-actions">
+                <button id="btn-roll" class="btn btn-gold btn-roll shimmer-btn" type="button">🎲 ছক্কা চালো</button>
                 <button id="btn-end-turn" class="btn btn-maroon btn-sm hidden" type="button">দান শেষ করুন</button>
-                <button id="btn-jail-pay" class="btn btn-outline btn-sm hidden" type="button">₹500 জরিমানা দিয়ে বেরোন</button>
-                <button id="btn-jail-card" class="btn btn-outline btn-sm hidden" type="button">মুক্তির কার্ড ব্যবহার</button>
+                <button id="btn-jail-pay" class="btn btn-outline btn-sm hidden" type="button">₹500 জরিমানা</button>
+                <button id="btn-jail-card" class="btn btn-outline btn-sm hidden" type="button">মুক্তির কার্ড</button>
               </div>
 
-              <!-- খেলার খবর -->
               <div class="news-box">
                 <div class="news-head">📰 খেলার খবর</div>
                 <div id="news-log" class="news-log"></div>
               </div>
             </div>
           </div>
-          <!-- ভাসমান টাকা অ্যানিমেশন -->
           <div id="float-layer" class="float-layer"></div>
         </div>
 
-        <!-- ডান/নিচের প্লেয়ার স্ট্যাটস প্যানেল -->
+        <!-- ডেস্কটপ সাইড প্যানেল -->
         <aside class="side-panel">
           <h3 class="panel-heading">খেলোয়াড়দের হিসাব</h3>
           <div id="players-panel" class="players-panel"></div>
-
           <div class="mini-deck-info">
             <div class="deck-chip chance-chip">❓ চান্স কার্ড</div>
             <div class="deck-chip chest-chip">🎁 কমিউনিটি চেস্ট</div>
           </div>
         </aside>
       </div>
+
+      <!-- মোবাইলের স্টিকি বটম অ্যাকশন ডক (এক হাতে সহজে খেলার জন্য) -->
+      <nav id="mobile-dock" class="mobile-dock" aria-label="মোবাইল কন্ট্রোল">
+        <button id="dock-props" class="dock-mini" type="button">
+          <span>🏘️</span><small>প্রপার্টি</small>
+        </button>
+        <button id="dock-primary" class="dock-primary shimmer-btn" type="button">
+          🎲 ছক্কা চালো
+        </button>
+        <button id="dock-news" class="dock-mini" type="button">
+          <span>📰</span><small>খবর</small>
+        </button>
+        <button id="dock-rules" class="dock-mini" type="button">
+          <span>📜</span><small>নিয়ম</small>
+        </button>
+      </nav>
+
+      <!-- মোবাইল জেল অ্যাকশন চিপস -->
+      <div id="mobile-jail-bar" class="mobile-jail-bar hidden">
+        <button id="m-jail-pay" class="btn btn-outline btn-sm" type="button">₹500 জরিমানা দিয়ে বেরোন</button>
+        <button id="m-jail-card" class="btn btn-gold btn-sm hidden" type="button">🗝️ মুক্তির কার্ড</button>
+      </div>
     </section>
 
     <!-- টোস্ট নোটিফিকেশন -->
     <div id="toast" class="toast hidden"></div>
 
-    <!-- শহর / প্রপার্টি কেনার মডাল -->
+    <!-- শহর / প্রপার্টি কেনার মডাল (আইকনিক ছবিসহ পোস্টকার্ড!) -->
     <div id="buy-modal" class="modal hidden" role="dialog" aria-modal="true">
       <div class="modal-card deed-card">
-        <div id="buy-header" class="deed-header">শহরের নাম</div>
-        <div id="buy-state" class="deed-state">রাজ্য</div>
+        <div class="deed-art-wrap">
+          <img id="buy-art" class="deed-art" src="./assets/cities/kolkata.svg" alt="" />
+          <div id="buy-ribbon" class="deed-ribbon">
+            <div id="buy-header" class="deed-header">শহরের নাম</div>
+            <div id="buy-state" class="deed-state">রাজ্য</div>
+          </div>
+        </div>
         <h3 class="buy-question">আপনি কি এই প্রপার্টিটি কিনতে চান?</h3>
         <div id="buy-details" class="deed-details"></div>
-        <div class="modal-actions">
-          <button id="btn-buy-yes" class="btn btn-gold" type="button">কিনে নিন</button>
+        <div class="modal-actions deed-actions">
+          <button id="btn-buy-yes" class="btn btn-gold shimmer-btn" type="button">কিনে নিন</button>
           <button id="btn-buy-no" class="btn btn-outline" type="button">বাদ দিন</button>
         </div>
       </div>
     </div>
 
-    <!-- চান্স / কমিউনিটি চেস্ট কার্ড মডাল -->
+    <!-- টাইল ইনস্পেক্টর বটম শিট (বোর্ডের যেকোনো ঘরে ট্যাপ করলে দেখাবে) -->
+    <div id="inspect-modal" class="modal sheet-modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-card deed-card sheet-card">
+        <div class="sheet-handle"></div>
+        <div class="deed-art-wrap">
+          <img id="inspect-art" class="deed-art" src="./assets/cities/kolkata.svg" alt="" />
+          <div id="inspect-ribbon" class="deed-ribbon">
+            <div id="inspect-header" class="deed-header">শহর</div>
+            <div id="inspect-state" class="deed-state">রাজ্য</div>
+          </div>
+        </div>
+        <div id="inspect-details" class="deed-details"></div>
+        <div class="modal-actions deed-actions">
+          <button id="btn-close-inspect" class="btn btn-maroon" type="button">বন্ধ করুন</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- চান্স / কমিউনিটি চেস্ট কার্ড মডাল (3D ফ্লিপ অ্যানিমেশন) -->
     <div id="card-modal" class="modal hidden" role="dialog" aria-modal="true">
-      <div class="modal-card event-card">
-        <div id="card-badge" class="card-badge">চান্স কার্ড</div>
-        <div id="card-emoji" class="card-emoji">🎴</div>
-        <p id="card-text" class="card-text"></p>
-        <button id="btn-card-ok" class="btn btn-gold" type="button">ঠিক আছে</button>
+      <div class="card-flip-scene">
+        <div class="modal-card event-card flip-reveal">
+          <div id="card-badge" class="card-badge">চান্স কার্ড</div>
+          <div id="card-emoji" class="card-emoji">🎴</div>
+          <p id="card-text" class="card-text"></p>
+          <button id="btn-card-ok" class="btn btn-gold shimmer-btn" type="button">ঠিক আছে</button>
+        </div>
       </div>
     </div>
 
     <!-- আমার প্রপার্টি / বাড়ি-হোটেল / বন্ধক মডাল -->
-    <div id="props-modal" class="modal hidden" role="dialog" aria-modal="true">
-      <div class="modal-card props-card">
+    <div id="props-modal" class="modal sheet-modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-card props-card sheet-card">
+        <div class="sheet-handle"></div>
         <div class="modal-head-row">
           <h2>🏘️ আমার প্রপার্টি</h2>
           <button id="btn-close-props" class="icon-btn" type="button">✕</button>
@@ -198,35 +366,26 @@
       </div>
     </div>
 
-    <!-- নিয়মাবলী মডাল -->
-    <div id="rules-modal" class="modal hidden" role="dialog" aria-modal="true">
-      <div class="modal-card rules-card">
+    <!-- মোবাইল খেলার খবর ড্রয়ার -->
+    <div id="news-modal" class="modal sheet-modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-card props-card sheet-card">
+        <div class="sheet-handle"></div>
         <div class="modal-head-row">
-          <h2>📜 ব্যবসায়ী — নিয়মাবলী</h2>
-          <button id="btn-close-rules" class="icon-btn" type="button">✕</button>
+          <h2>📰 খেলার খবর</h2>
+          <button id="btn-close-news" class="icon-btn" type="button">✕</button>
         </div>
-        <ul class="rules-list">
-          <li><strong>শুরুতে নগদ:</strong> প্রতিটি খেলোয়াড় <strong>₹15,000</strong> নিয়ে খেলা শুরু করবে।</li>
-          <li><strong>শুরু (GO):</strong> শুরু ঘর পার হলে বা সেখানে দাঁড়ালে <strong>₹1,500</strong> বেতন পাবেন।</li>
-          <li><strong>ছক্কা ও ডাবল:</strong> প্রতিবার ২টি লুডোর ছক্কা চালুন। দুটো ছক্কায় এক সংখ্যা (<strong>ডাবল</strong>) পড়লে অতিরিক্ত আরেকবার দান পাবেন। তবে পরপর <strong>৩ বার ডাবল</strong> পড়লে সরাসরি জেলে যেতে হবে!</li>
-          <li><strong>শহর কেনা ও ভাড়া:</strong> মালিকবিহীন শহর, রেলওয়ে, বিমানবন্দর বা ইউটিলিটিতে দাঁড়ালে সেটি কিনতে পারবেন। অন্যের প্রপার্টিতে দাঁড়ালে নির্ধারিত ভাড়া দিতে হবে।</li>
-          <li><strong>বাড়ি ও হোটেল:</strong> একই রঙের সব শহর আপনার হলে <strong>"আমার প্রপার্টি"</strong> থেকে সর্বোচ্চ <strong>৩টি বাড়ি</strong> এবং তারপর <strong>১টি হোটেল</strong> তৈরি করতে পারবেন—ভাড়া বহুগুণ বেড়ে যাবে!</li>
-          <li><strong>বন্ধক (Mortgage):</strong> টাকার অভাব হলে প্রপার্টি বন্ধক রেখে নগদ টাকা তুলতে পারবেন (দামের ৫০%)। বন্ধক তুলতে ১০% বেশি টাকা লাগবে।</li>
-          <li><strong>জেল:</strong> জেলে থাকলে ডাবল ফেলে, <strong>₹500 জরিমানা</strong> দিয়ে অথবা <strong>"জেল থেকে মুক্তির কার্ড"</strong> ব্যবহার করে বেরোতে পারবেন।</li>
-          <li><strong>ক্লাব পট:</strong> আয়কর, সম্পদ কর বা ক্লাব ঘরের ₹500 পটে জমা হয়—ভাগ্য ভালো থাকলে চান্স/কমিউনিটি চেস্ট বা ক্লাবে জিততে পারেন!</li>
-          <li><strong>দেউলিয়া ও জয়:</strong> বন্ধক দিয়েও ভাড়া শোধ করতে না পারলে খেলোয়াড় <strong>দেউলিয়া</strong> হবে। শেষ পর্যন্ত টিকে থাকা খেলোয়াড়ই বিজয়ী!</li>
-        </ul>
+        <div id="news-modal-log" class="news-modal-log"></div>
       </div>
     </div>
 
     <!-- বিজয়ী মডাল -->
     <div id="winner-modal" class="modal hidden" role="dialog" aria-modal="true">
-      <div class="modal-card">
+      <div class="modal-card winner-card">
         <div class="winner-trophy">🏆</div>
         <h2 id="winner-title">বিজয়ী!</h2>
         <p id="winner-desc" class="modal-sub"></p>
         <div class="modal-actions">
-          <button id="btn-play-again" class="btn btn-gold" type="button">আবার খেলুন</button>
+          <button id="btn-play-again" class="btn btn-gold shimmer-btn" type="button">আবার খেলুন</button>
           <button id="btn-winner-home" class="btn btn-outline" type="button">লবিতে যান</button>
         </div>
       </div>

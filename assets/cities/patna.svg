@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 120" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky-pat" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2f6d9e"/>
+      <stop offset="100%" stop-color="#f7c58b"/>
+    </linearGradient>
+    <linearGradient id="fade-pat" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#000" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#1f0f0a" stop-opacity="0.35"/>
+    </linearGradient>
+  </defs>
+  <rect width="220" height="120" fill="url(#sky-pat)"/>
+  <circle cx="160" cy="34" r="16" fill="#ffe394" opacity="0.92"/>
+  <circle cx="160" cy="34" r="24" fill="#ffe394" opacity="0.22"/>
+  
+    <rect x="0" y="96" width="220" height="24" fill="#20547a"/>
+    <path d="M0 104 Q40 100 80 105 T160 104 T220 105" stroke="#85c4e8" stroke-width="2" fill="none" opacity="0.65"/>
+    <path d="M58 96 Q58 34 110 34 Q162 34 162 96 Z" fill="#f7eed6" stroke="#b5835a" stroke-width="2"/>
+    <path d="M74 96 L88 54 L132 54 L146 96" fill="none" stroke="#c99363" stroke-width="3"/>
+    <path d="M58 84 L162 84 M63 72 L157 72 M71 60 L149 60 M84 48 L136 48" stroke="#d9b991" stroke-width="1.5" opacity="0.8"/>
+    <rect x="98" y="25" width="24" height="10" rx="3" fill="#e6cfa3"/>
+    <rect x="103" y="76" width="14" height="20" rx="7" fill="#593a24"/>
+    <rect x="20" y="88" width="28" height="8" fill="#8e5d3a"/>
+    <rect x="172" y="88" width="28" height="8" fill="#8e5d3a"/>
+  
+  <rect width="220" height="120" fill="url(#fade-pat)"/>
+</svg>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 120" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky-chd" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1d4e89"/>
+      <stop offset="100%" stop-color="#a3d5ff"/>
+    </linearGradient>
+    <linearGradient id="fade-chd" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#000" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#1f0f0a" stop-opacity="0.35"/>
+    </linearGradient>
+  </defs>
+  <rect width="220" height="120" fill="url(#sky-chd)"/>
+  <circle cx="170" cy="30" r="15" fill="#fff0a6" opacity="0.92"/>
+  <circle cx="170" cy="30" r="22.5" fill="#fff0a6" opacity="0.22"/>
+  
+    <rect x="0" y="96" width="220" height="24" fill="#3a6b4c"/>
+    <rect x="0" y="90" width="220" height="6" fill="#d9cbb8"/>
+    <rect x="104" y="64" width="12" height="28" fill="#4f5d75"/>
+    <path d="M110 66 C82 64 70 46 82 28 C88 20 96 36 96 42 C96 26 106 16 110 28 C114 14 126 18 124 38 C132 22 142 28 136 48 C130 62 120 66 110 66 Z" fill="#f7f7f7" stroke="#2d3a4b" stroke-width="2.5"/>
+    <rect x="24" y="76" width="38" height="16" fill="#e8e2d6"/>
+    <rect x="158" y="72" width="40" height="20" fill="#e8e2d6"/>
+    <line x1="28" y1="82" x2="58" y2="82" stroke="#708090" stroke-width="2"/>
+    <line x1="162" y1="80" x2="194" y2="80" stroke="#708090" stroke-width="2"/>
+  
+  <rect width="220" height="120" fill="url(#fade-chd)"/>
+</svg>

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 120" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky-sur" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1b3b6f"/>
+      <stop offset="100%" stop-color="#f4a261"/>
+    </linearGradient>
+    <linearGradient id="fade-sur" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#000" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#1f0f0a" stop-opacity="0.35"/>
+    </linearGradient>
+  </defs>
+  <rect width="220" height="120" fill="url(#sky-sur)"/>
+  <circle cx="160" cy="34" r="16" fill="#ffe394" opacity="0.92"/>
+  <circle cx="160" cy="34" r="24" fill="#ffe394" opacity="0.22"/>
+  
+    <rect x="0" y="94" width="220" height="26" fill="#183254"/>
+    <polygon points="110,18 142,46 110,82 78,46" fill="#b8f2ff" stroke="#ffffff" stroke-width="2.5"/>
+    <polygon points="110,18 126,46 110,82 94,46" fill="#70d6ff"/>
+    <line x1="78" y1="46" x2="142" y2="46" stroke="#ffffff" stroke-width="2"/>
+    <path d="M18 94 L62 42 L62 94 M202 94 L158 42 L158 94" stroke="#f7ede2" stroke-width="3" fill="none"/>
+    <line x1="0" y1="90" x2="220" y2="90" stroke="#f7ede2" stroke-width="3"/>
+    <path d="M24 90 L62 52 M42 90 L62 62 M196 90 L158 52 M178 90 L158 62" stroke="#f7ede2" stroke-width="1.2" opacity="0.8"/>
+  
+  <rect width="220" height="120" fill="url(#fade-sur)"/>
+</svg>

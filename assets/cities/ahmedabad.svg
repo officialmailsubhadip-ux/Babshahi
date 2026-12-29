@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 120" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky-ahm" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6e2c26"/>
+      <stop offset="100%" stop-color="#f2be6b"/>
+    </linearGradient>
+    <linearGradient id="fade-ahm" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#000" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#1f0f0a" stop-opacity="0.35"/>
+    </linearGradient>
+  </defs>
+  <rect width="220" height="120" fill="url(#sky-ahm)"/>
+  <circle cx="160" cy="34" r="16" fill="#ffe394" opacity="0.92"/>
+  <circle cx="160" cy="34" r="24" fill="#ffe394" opacity="0.22"/>
+  
+    <rect x="0" y="96" width="220" height="24" fill="#4f2218"/>
+    <rect x="44" y="24" width="132" height="72" rx="8" fill="#d9b482" stroke="#6e3e20" stroke-width="3"/>
+    <path d="M58 96 V62 Q110 14 162 62 V96 Z" fill="#fff5d6" stroke="#6e3e20" stroke-width="2"/>
+    <path d="M110 96 V42 M110 66 Q88 56 78 44 M110 66 Q132 56 142 44 M110 56 Q92 42 98 30 M110 56 Q128 42 122 30 M110 78 Q82 72 68 82 M110 78 Q138 72 152 82" stroke="#7a4424" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+    <circle cx="84" cy="48" r="4" fill="#c97236"/><circle cx="136" cy="48" r="4" fill="#c97236"/>
+    <circle cx="110" cy="36" r="4" fill="#c97236"/>
+  
+  <rect width="220" height="120" fill="url(#fade-ahm)"/>
+</svg>

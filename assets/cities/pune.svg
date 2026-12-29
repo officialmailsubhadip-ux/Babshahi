@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 120" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky-pun" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5c2c16"/>
+      <stop offset="100%" stop-color="#f5b87a"/>
+    </linearGradient>
+    <linearGradient id="fade-pun" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#000" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#1f0f0a" stop-opacity="0.35"/>
+    </linearGradient>
+  </defs>
+  <rect width="220" height="120" fill="url(#sky-pun)"/>
+  <circle cx="160" cy="34" r="16" fill="#ffe394" opacity="0.92"/>
+  <circle cx="160" cy="34" r="24" fill="#ffe394" opacity="0.22"/>
+  
+    <rect x="0" y="98" width="220" height="22" fill="#2e3f28"/>
+    <rect x="30" y="54" width="160" height="44" fill="#8b5a3c"/>
+    <rect x="24" y="42" width="44" height="56" fill="#70442a"/>
+    <rect x="152" y="42" width="44" height="56" fill="#70442a"/>
+    <rect x="20" y="38" width="52" height="8" fill="#59331d"/>
+    <rect x="148" y="38" width="52" height="8" fill="#59331d"/>
+    <path d="M84 98 V66 Q110 44 136 66 V98 Z" fill="#3a2013"/>
+    <rect x="86" y="48" width="48" height="6" fill="#f7eed6"/>
+    <polygon points="104,48 110,32 116,48" fill="#ffd166"/>
+    <path d="M72 54 H148" stroke="#59331d" stroke-width="4" stroke-dasharray="8 6"/>
+  
+  <rect width="220" height="120" fill="url(#fade-pun)"/>
+</svg>

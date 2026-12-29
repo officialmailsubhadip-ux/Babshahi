@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 120" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky-agr" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3b2d5e"/>
+      <stop offset="100%" stop-color="#f8b195"/>
+    </linearGradient>
+    <linearGradient id="fade-agr" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#000" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#1f0f0a" stop-opacity="0.35"/>
+    </linearGradient>
+  </defs>
+  <rect width="220" height="120" fill="url(#sky-agr)"/>
+  <circle cx="160" cy="34" r="16" fill="#ffe394" opacity="0.92"/>
+  <circle cx="160" cy="34" r="24" fill="#ffe394" opacity="0.22"/>
+  
+    <rect x="0" y="96" width="220" height="24" fill="#3a6b4c"/>
+    <rect x="96" y="98" width="28" height="22" fill="#8fd3e8" opacity="0.8"/>
+    <rect x="44" y="88" width="132" height="10" fill="#f7f1e3"/>
+    <rect x="74" y="58" width="72" height="30" fill="#fffaf0"/>
+    <path d="M84 58 Q84 20 110 18 Q136 20 136 58 Z" fill="#ffffff" stroke="#ded6c5" stroke-width="1.5"/>
+    <line x1="110" y1="18" x2="110" y2="9" stroke="#d49a2a" stroke-width="2.5"/>
+    <path d="M68 58 Q74 44 82 58 Z M138 58 Q146 44 152 58 Z" fill="#fff6e6"/>
+    <rect x="48" y="34" width="7" height="54" fill="#fffaf0"/>
+    <rect x="165" y="34" width="7" height="54" fill="#fffaf0"/>
+    <circle cx="51.5" cy="31" r="4.5" fill="#ffffff"/>
+    <circle cx="168.5" cy="31" r="4.5" fill="#ffffff"/>
+    <path d="M99 88 V67 Q110 56 121 67 V88 Z" fill="#5e4b61"/>
+    <rect x="82" y="66" width="10" height="12" rx="5" fill="#7c687f"/>
+    <rect x="128" y="66" width="10" height="12" rx="5" fill="#7c687f"/>
+  
+  <rect width="220" height="120" fill="url(#fade-agr)"/>
+</svg>
