@@ -84,7 +84,6 @@
             <label class="ft-item"><input type="checkbox" id="ft-local-jailfreeze" checked /> <span>⛓️ জেলে ভাড়া বন্ধ</span></label>
             <label class="ft-item"><input type="checkbox" id="ft-local-jamai" checked /> <span>🎉 জামাই আদর (নিজের শহরে +₹500)</span></label>
             <label class="ft-item"><input type="checkbox" id="ft-local-powercards" checked /> <span>⚡ পাওয়ার কার্ড (প্রত্যেকের ২টি)</span></label>
-            <label class="ft-item"><input type="checkbox" id="ft-local-toto" checked /> <span>🛺 টোটো রাইড (₹300-এ ±১ ঘর)</span></label>
             <label class="ft-item"><input type="checkbox" id="ft-local-daradari" checked /> <span>🤝 দরাদরি (ভাড়ায় ছক্কা ডুয়েল)</span></label>
             <label class="ft-item"><input type="checkbox" id="ft-local-clublottery" checked /> <span>🎰 ক্লাব লটারি (₹500 বাজি → ₹2,500)</span></label>
             <label class="ft-item"><input type="checkbox" id="ft-local-loan" checked /> <span>🏦 মহাজন ঋণ (₹3,000, সুদ ₹300)</span></label>
@@ -116,7 +115,6 @@
             <label class="ft-item"><input type="checkbox" id="ft-online-jailfreeze" checked /> <span>⛓️ জেলে ভাড়া বন্ধ</span></label>
             <label class="ft-item"><input type="checkbox" id="ft-online-jamai" checked /> <span>🎉 জামাই আদর (নিজের শহরে +₹500)</span></label>
             <label class="ft-item"><input type="checkbox" id="ft-online-powercards" checked /> <span>⚡ পাওয়ার কার্ড (প্রত্যেকের ২টি)</span></label>
-            <label class="ft-item"><input type="checkbox" id="ft-online-toto" checked /> <span>🛺 টোটো রাইড (₹300-এ ±১ ঘর)</span></label>
             <label class="ft-item"><input type="checkbox" id="ft-online-daradari" checked /> <span>🤝 দরাদরি (ভাড়ায় ছক্কা ডুয়েল)</span></label>
             <label class="ft-item"><input type="checkbox" id="ft-online-clublottery" checked /> <span>🎰 ক্লাব লটারি (₹500 বাজি → ₹2,500)</span></label>
             <label class="ft-item"><input type="checkbox" id="ft-online-loan" checked /> <span>🏦 মহাজন ঋণ (₹3,000, সুদ ₹300)</span></label>
@@ -224,12 +222,11 @@
                   <div class="demo-ev-chip ev-bandh">🤝 দরাদরি<br/><small>১ ছক্কা: ৫০% বা ১৫০%</small></div>
                 </div>
                 <div class="demo-event-row">
-                  <div class="demo-ev-chip ev-jail" style="width:auto">🛺 টোটো রাইড<br/><small>₹300-এ ±১ ঘর</small></div>
                   <div class="demo-ev-chip ev-pujo">🎰 ক্লাব লটারি<br/><small>ডাবলে ₹2,500!</small></div>
                 </div>
               </div>
-              <h3>পাওয়ার কার্ড, টোটো, দরাদরি ও লটারি</h3>
-              <p>প্রত্যেকে ২টি সিঙ্গেল-ইউজ <strong>পাওয়ার কার্ড</strong> পাবেন! ছক্কার পর ₹300 দিয়ে <strong>টোটো</strong> করে ±১ ঘর সরতে পারবেন, ভাড়া দেওয়ার আগে <strong>দরাদরি</strong>, আর ক্লাবে ₹500 বাজি ধরে ডাবলে <strong>₹2,500 লটারি</strong> জিতুন!</p>
+              <h3>পাওয়ার কার্ড, দরাদরি ও লটারি</h3>
+              <p>প্রত্যেকে ২টি সিঙ্গেল-ইউজ <strong>পাওয়ার কার্ড</strong> পাবেন! ভাড়া দেওয়ার আগে <strong>দরাদরি</strong> করতে পারবেন, আর ক্লাবে ₹500 বাজি ধরে ডাবলে <strong>₹2,500 লটারি</strong> জিতুন!</p>
             </div>
             <div class="tour-slide">
               <div class="demo-stage stage-events">
@@ -594,21 +591,6 @@
         <div class="modal-actions">
           <button id="btn-premove-go" class="btn btn-gold shimmer-btn" type="button">এগোন →</button>
           <button id="btn-premove-reroll" class="btn btn-maroon" type="button">🔄 আবার ডাইস (কার্ড)</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- টোটো রাইড মডাল -->
-    <div id="toto-modal" class="modal hidden" role="dialog" aria-modal="true">
-      <div class="modal-card">
-        <h2>🛺 টোটো রাইড?</h2>
-        <p id="toto-desc" class="modal-sub"></p>
-        <div class="modal-actions" style="flex-direction:column">
-          <div style="display:flex;gap:8px;width:100%">
-            <button id="btn-toto-back" class="btn btn-outline" style="flex:1" type="button">← ১ ঘর পিছনে (₹300)</button>
-            <button id="btn-toto-fwd" class="btn btn-outline" style="flex:1" type="button">১ ঘর সামনে → (₹300)</button>
-          </div>
-          <button id="btn-toto-stay" class="btn btn-gold shimmer-btn" style="width:100%" type="button">এখানেই থাকুন (বিনামূল্যে)</button>
         </div>
       </div>
     </div>

@@ -6,7 +6,6 @@
   const JAIL_FINE = 500;
   const CLUB_FEE = 500;
   const JAMAI_ADOR_BONUS = 500;
-  const TOTO_FEE = 300;
   const LOTTERY_BET = 500;
   const LOTTERY_WIN = 2500;
   const LOAN_AMOUNT = 3000;
@@ -60,7 +59,7 @@
   function defaultFeatures() {
     return {
       pujoOffer: true, bandh: true, jailFreeze: true, jamaiAdor: true,
-      powerCards: true, totoRide: true, daradari: true, clubLottery: true,
+      powerCards: true, daradari: true, clubLottery: true,
       mahajonLoan: true, secretMission: true, teamMode: false,
       quickMode: false
     };
@@ -72,7 +71,6 @@
       jailFreeze: Boolean(document.getElementById(`ft-${prefix}-jailfreeze`)?.checked),
       jamaiAdor: Boolean(document.getElementById(`ft-${prefix}-jamai`)?.checked),
       powerCards: Boolean(document.getElementById(`ft-${prefix}-powercards`)?.checked),
-      totoRide: Boolean(document.getElementById(`ft-${prefix}-toto`)?.checked),
       daradari: Boolean(document.getElementById(`ft-${prefix}-daradari`)?.checked),
       clubLottery: Boolean(document.getElementById(`ft-${prefix}-clublottery`)?.checked),
       mahajonLoan: Boolean(document.getElementById(`ft-${prefix}-loan`)?.checked),
@@ -490,12 +488,6 @@
     btnPremoveGo: document.getElementById('btn-premove-go'),
     btnPremoveReroll: document.getElementById('btn-premove-reroll'),
 
-    totoModal: document.getElementById('toto-modal'),
-    totoDesc: document.getElementById('toto-desc'),
-    btnTotoBack: document.getElementById('btn-toto-back'),
-    btnTotoFwd: document.getElementById('btn-toto-fwd'),
-    btnTotoStay: document.getElementById('btn-toto-stay'),
-
     rentModal: document.getElementById('rent-modal'),
     rentArt: document.getElementById('rent-art'),
     rentRibbon: document.getElementById('rent-ribbon'),
@@ -626,7 +618,7 @@
     if (!g || typeof g !== 'object') return g;
     g.features = Object.assign({
       pujoOffer: false, bandh: false, jailFreeze: false, jamaiAdor: false,
-      powerCards: false, totoRide: false, daradari: false, clubLottery: false,
+      powerCards: false, daradari: false, clubLottery: false,
       mahajonLoan: false, secretMission: false, teamMode: false,
       quickMode: false
     }, g.features || {});
@@ -638,7 +630,7 @@
     if (typeof g.startSalaryPaidThisTurn !== 'boolean') g.startSalaryPaidThisTurn = false;
     if (typeof g.bargainUsedThisTurn !== 'boolean') g.bargainUsedThisTurn = false;
     if (!g.pendingMove) g.pendingMove = null;
-    if (!g.pendingToto) g.pendingToto = null;
+    if (g.phase === 'toto') g.phase = 'roll';
     if (!g.pendingRent) g.pendingRent = null;
     if (!g.pendingLottery) g.pendingLottery = null;
     if (typeof g.winningTeam !== 'string') g.winningTeam = null;
@@ -1084,13 +1076,12 @@
       startSalaryPaidThisTurn: false,
       bargainUsedThisTurn: false,
       turn: 0,
-      phase: 'roll', // 'roll' | 'premove' | 'toto' | 'buy' | 'rent' | 'clubLottery' | 'auction' | 'card' | 'trade' | 'end'
+      phase: 'roll', // 'roll' | 'premove' | 'buy' | 'rent' | 'clubLottery' | 'auction' | 'card' | 'trade' | 'end'
       dice: [1, 1],
       doubles: 0,
       clubPot: 0,
       pendingTileId: null,
       pendingMove: null,
-      pendingToto: null,
       pendingRent: null,
       pendingLottery: null,
       auction: null,
@@ -1326,47 +1317,7 @@
       await wait(140);
     }
 
-    // টোটো রাইড: ঘর কার্যকর হওয়ার আগে ₹300 দিয়ে ±১ ঘর
-    if (game.features?.totoRide && p.cash >= TOTO_FEE) {
-      game.pendingToto = { pIdx: p.id, diceSum: sum };
-      game.phase = 'toto';
-      busy = false;
-      syncAll();
-      maybeBotAct();
-      return;
-    }
-
     await resolveTile(p.id, sum);
-    busy = false;
-    syncAll();
-    maybeBotAct();
-  }
-
-  async function hostTotoChoice(delta) {
-    if (!game || game.phase !== 'toto' || !game.pendingToto || busy) return;
-    const pt = game.pendingToto;
-    const p = game.players[pt.pIdx];
-    game.pendingToto = null;
-    busy = true;
-
-    if (delta === 1 || delta === -1) {
-      if (p.cash >= TOTO_FEE) {
-        changeCash(p.id, -TOTO_FEE);
-        game.clubPot += TOTO_FEE;
-        const prev = p.pos;
-        p.pos = (p.pos + delta + TILES.length) % TILES.length;
-        if (delta === 1 && p.pos === 0 && prev !== 0 && !game.startSalaryPaidThisTurn) {
-          game.startSalaryPaidThisTurn = true;
-          changeCash(p.id, GO_SALARY);
-          addLog(`${p.name} শুরু পার করে ₹1,500 পেলেন।`);
-          chargeLoanInterestIfNeeded(p.id);
-        }
-        sfx.step();
-        addLog(`🛺 ${p.name} ₹${TOTO_FEE} দিয়ে টোটো নিয়ে ১ ঘর ${delta === 1 ? 'সামনে' : 'পিছনে'} (${TILES[p.pos].name}) গেলেন!`);
-        showToast(`টোটো: ${TILES[p.pos].name}`);
-      }
-    }
-    await resolveTile(p.id, pt.diceSum);
     busy = false;
     syncAll();
     maybeBotAct();
@@ -1946,24 +1897,6 @@
         const badRent = isBuyable(t) && game.props[t.id].owner !== null && game.props[t.id].owner !== p.id && calcRent(t, game.props[t.id], game.pendingMove.d1 + game.pendingMove.d2) >= 500;
         if (t.type === 'gotojail' || badRent) hostRerollWithCard();
         else hostProceedMove();
-      } else if (game.phase === 'toto' && game.pendingToto) {
-        const curT = TILES[p.pos];
-        const curBad = curT.type === 'gotojail' || curT.type === 'tax' || (isBuyable(curT) && game.props[curT.id].owner !== null && game.props[curT.id].owner !== p.id && calcRent(curT, game.props[curT.id], game.pendingToto.diceSum) >= 450);
-        if (curBad && p.cash - TOTO_FEE >= BOT_CASH_RESERVE) {
-          const scoreTile = (tid) => {
-            const tt = TILES[tid];
-            if (tt.type === 'gotojail' || tt.type === 'tax') return -999;
-            if (isBuyable(tt) && game.props[tid].owner === null && p.cash - TOTO_FEE - tt.price >= BOT_CASH_RESERVE) return 80;
-            if (isBuyable(tt) && game.props[tid].owner === p.id && tt.type === 'city' && game.features.jamaiAdor) return 70;
-            if (tt.type === 'club' && game.clubPot >= 500) return 90;
-            if (isBuyable(tt) && game.props[tid].owner !== null && game.props[tid].owner !== p.id) return -calcRent(tt, game.props[tid], 7);
-            return 10;
-          };
-          const fId = (p.pos + 1) % TILES.length, bId = (p.pos - 1 + TILES.length) % TILES.length;
-          hostTotoChoice(scoreTile(fId) >= scoreTile(bId) ? 1 : -1);
-        } else {
-          hostTotoChoice(0);
-        }
       } else if (game.phase === 'rent' && game.pendingRent) {
         const pr = game.pendingRent;
         if (hasPowerCard(p, 'rentFree') && (pr.finalRent >= 600 || p.cash - pr.finalRent < BOT_CASH_RESERVE)) hostRentWaive(p.id);
@@ -2138,16 +2071,6 @@
       el.premoveDesc.textContent = `${cur.name} ছক্কায় ${toBnNum(pm.d1)} + ${toBnNum(pm.d2)} = ${toBnNum(pm.d1 + pm.d2)} পেয়েছেন (গন্তব্য: ${destTile.name})। এগোবেন নাকি "আবার ডাইস" কার্ড ব্যবহার করবেন?`;
       el.premoveModal.classList.remove('hidden');
     } else el.premoveModal.classList.add('hidden');
-
-    // টোটো রাইড মডাল
-    if (game.phase === 'toto' && game.pendingToto && (mode === 'local' || game.pendingToto.pIdx === myPeerIdx) && !cur.isBot) {
-      const backTile = TILES[(cur.pos - 1 + TILES.length) % TILES.length];
-      const fwdTile = TILES[(cur.pos + 1) % TILES.length];
-      el.totoDesc.textContent = `এখন আপনি "${TILES[cur.pos].name}"-এ। ₹${TOTO_FEE} (ক্লাব পটে) দিয়ে পিছনে "${backTile.name}" বা সামনে "${fwdTile.name}" যেতে চান?`;
-      el.btnTotoBack.disabled = cur.cash < TOTO_FEE;
-      el.btnTotoFwd.disabled = cur.cash < TOTO_FEE;
-      el.totoModal.classList.remove('hidden');
-    } else el.totoModal.classList.add('hidden');
 
     // ভাড়া / দরাদরি / ভাড়া মাফ মডাল
     if (game.phase === 'rent' && game.pendingRent && (mode === 'local' || game.pendingRent.payerId === myPeerIdx) && !cur.isBot) {
@@ -2407,7 +2330,6 @@
         else if (game && msg.type === 'aucPass') hostAuctionPass(entry.idx);
         else if (game && msg.type === 'premoveGo' && game.turn === entry.idx) hostProceedMove();
         else if (game && msg.type === 'premoveReroll' && game.turn === entry.idx) hostRerollWithCard();
-        else if (game && msg.type === 'toto' && game.turn === entry.idx) hostTotoChoice(msg.delta);
         else if (game && msg.type === 'rentBargain' && game.turn === entry.idx) hostRentBargain(entry.idx);
         else if (game && msg.type === 'rentWaive' && game.turn === entry.idx) hostRentWaive(entry.idx);
         else if (game && msg.type === 'rentPay' && game.turn === entry.idx) hostRentPay(entry.idx);
@@ -2559,7 +2481,7 @@
     game = null; pendingCard = null;
     el.roundPill.classList.add('hidden');
     el.timerPill.classList.add('hidden');
-    ['waitingModal', 'buyModal', 'premoveModal', 'totoModal', 'rentModal', 'lotteryModal', 'powerModal', 'bankModal', 'auctionModal', 'tradeModal', 'tradeOfferModal', 'inspectModal', 'cardModal', 'propsModal', 'newsModal', 'lbModal', 'winnerModal'].forEach((k) => el[k].classList.add('hidden'));
+    ['waitingModal', 'buyModal', 'premoveModal', 'rentModal', 'lotteryModal', 'powerModal', 'bankModal', 'auctionModal', 'tradeModal', 'tradeOfferModal', 'inspectModal', 'cardModal', 'propsModal', 'newsModal', 'lbModal', 'winnerModal'].forEach((k) => el[k].classList.add('hidden'));
     refreshResumeBtn();
     showScreen('lobby');
   }
@@ -2630,9 +2552,6 @@
 
   el.btnPremoveGo.addEventListener('click', () => (mode === 'online' && role === 'guest' ? sendHost({ type: 'premoveGo' }) : hostProceedMove()));
   el.btnPremoveReroll.addEventListener('click', () => (mode === 'online' && role === 'guest' ? sendHost({ type: 'premoveReroll' }) : hostRerollWithCard()));
-  el.btnTotoBack.addEventListener('click', () => (mode === 'online' && role === 'guest' ? sendHost({ type: 'toto', delta: -1 }) : hostTotoChoice(-1)));
-  el.btnTotoFwd.addEventListener('click', () => (mode === 'online' && role === 'guest' ? sendHost({ type: 'toto', delta: 1 }) : hostTotoChoice(1)));
-  el.btnTotoStay.addEventListener('click', () => (mode === 'online' && role === 'guest' ? sendHost({ type: 'toto', delta: 0 }) : hostTotoChoice(0)));
   el.btnRentBargain.addEventListener('click', () => (mode === 'online' && role === 'guest' ? sendHost({ type: 'rentBargain' }) : hostRentBargain(game.pendingRent.payerId)));
   el.btnRentWaive.addEventListener('click', () => (mode === 'online' && role === 'guest' ? sendHost({ type: 'rentWaive' }) : hostRentWaive(game.pendingRent.payerId)));
   el.btnRentPay.addEventListener('click', () => (mode === 'online' && role === 'guest' ? sendHost({ type: 'rentPay' }) : hostRentPay(game.pendingRent.payerId)));
