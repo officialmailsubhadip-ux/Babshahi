@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+    <defs><linearGradient id="nwg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffefb2"/><stop offset="100%" stop-color="#cf942c"/></linearGradient></defs>
+    <rect x="7" y="8" width="34" height="32" rx="4" fill="url(#nwg)" stroke="#593506" stroke-width="2"/>
+    <rect x="12" y="13" width="12" height="10" rx="1.5" fill="#593506"/>
+    <line x1="27" y1="15" x2="36" y2="15" stroke="#593506" stroke-width="2.6" stroke-linecap="round"/>
+    <line x1="27" y1="21" x2="36" y2="21" stroke="#593506" stroke-width="2.6" stroke-linecap="round"/>
+    <line x1="12" y1="28" x2="36" y2="28" stroke="#593506" stroke-width="2.6" stroke-linecap="round"/>
+    <line x1="12" y1="34" x2="29" y2="34" stroke="#593506" stroke-width="2.6" stroke-linecap="round"/>
+  </svg>

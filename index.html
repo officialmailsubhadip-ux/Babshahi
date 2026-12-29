@@ -15,6 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./theme-royal.css" />
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js" defer></script>
   <script src="./game.js" defer></script>
 </head>
@@ -280,56 +281,95 @@
 
     <!-- মূল গেম স্ক্রিন -->
     <section id="game-screen" class="screen">
-      <header class="top-bar">
+      <!-- রাজকীয় মন্ডালা ব্যাকড্রপ -->
+      <div class="royal-bg-mandalas" aria-hidden="true">
+        <img src="./assets/ui/mandala.svg" class="bg-m tl" alt="" />
+        <img src="./assets/ui/mandala.svg" class="bg-m tr" alt="" />
+        <img src="./assets/ui/mandala.svg" class="bg-m bl" alt="" />
+        <img src="./assets/ui/mandala.svg" class="bg-m br" alt="" />
+      </div>
+
+      <!-- সূক্ষ্ম ইউটিলিটি টপ বার -->
+      <header class="top-bar royal-top-bar">
         <div class="top-left">
-          <button id="btn-home" class="icon-btn" type="button" title="লবিতে ফিরুন">🏠</button>
+          <button id="btn-home" class="icon-btn" type="button" title="লবিতে ফিরুন">‹</button>
           <span class="top-title">ব্যবসায়ী</span>
           <span id="round-pill" class="round-pill hidden">রাউন্ড ১</span>
-          <span id="timer-pill" class="timer-pill hidden">⏱️ 15:00</span>
+          <span id="timer-pill" class="timer-pill hidden">15:00</span>
           <span id="online-badge" class="badge-pill hidden">রুম</span>
         </div>
         <div class="top-right">
-          <button id="btn-power-cards" class="btn btn-sm btn-outline" type="button" title="পাওয়ার কার্ড">⚡ <span id="power-badge">0</span></button>
-          <button id="btn-extra-panel" class="btn btn-sm btn-outline" type="button" title="মহাজন ঋণ ও গোপন মিশন">🏦</button>
-          <button id="btn-trade-desk" class="btn btn-sm btn-outline desk-only" type="button">🤝 ট্রেড</button>
-          <button id="btn-my-props" class="btn btn-sm btn-gold desk-only" type="button">🏘️ প্রপার্টি</button>
-          <button id="btn-open-rules" class="btn btn-sm btn-outline desk-only" type="button">📜 নিয়ম</button>
-          <button id="btn-voice-game" class="icon-btn" type="button" title="বাংলা কণ্ঠ">🗣️</button>
-          <button id="btn-theme-game" class="icon-btn" type="button" title="ডার্ক / লাইট থিম">🌙</button>
-          <button id="btn-sound-game" class="icon-btn" type="button" title="শব্দ">🔊</button>
+          <button id="btn-power-cards" class="btn btn-sm btn-outline royal-chip-btn" type="button" title="পাওয়ার কার্ড">কার্ড <span id="power-badge">0</span></button>
+          <button id="btn-extra-panel" class="btn btn-sm btn-outline royal-chip-btn" type="button" title="মহাজন ঋণ ও গোপন মিশন">ঋণ</button>
+          <button id="btn-trade-desk" class="btn btn-sm btn-outline desk-only" type="button">ট্রেড</button>
+          <button id="btn-my-props" class="btn btn-sm btn-gold desk-only" type="button">প্রপার্টি</button>
+          <button id="btn-open-rules" class="btn btn-sm btn-outline desk-only" type="button">নিয়ম</button>
+          <button id="btn-voice-game" class="icon-btn" type="button" title="বাংলা কণ্ঠ">কণ্ঠ</button>
+          <button id="btn-theme-game" class="icon-btn" type="button" title="ডার্ক / লাইট থিম">থিম</button>
+          <button id="btn-sound-game" class="icon-btn" type="button" title="শব্দ">শব্দ</button>
         </div>
       </header>
 
-      <div id="mobile-players-strip" class="mobile-players-strip" aria-label="খেলোয়াড়দের হিসাব"></div>
+      <!-- ৪টি প্লেয়ার কার্ড (এক সারিতে, মকআপ অনুযায়ী!) -->
+      <div id="mobile-players-strip" class="mobile-players-strip royal-player-row" aria-label="খেলোয়াড়দের হিসাব"></div>
+
+      <!-- সোনালী অলঙ্কৃত বর্ডার -->
+      <div class="royal-frieze" aria-hidden="true"></div>
 
       <div class="game-layout">
         <div class="board-wrap">
           <div id="board" class="board">
             <div class="board-center">
-              <div class="center-alpona"></div>
+              <img src="./assets/ui/mandala.svg" class="center-mandala" alt="" aria-hidden="true" />
               <div class="center-title-wrap">
-                <div class="center-title">ব্যবসায়ী</div>
+                <img src="./assets/ui/crest-top.svg" class="crest-top-svg" alt="" aria-hidden="true" />
+                <div class="title-flourish-row">
+                  <img src="./assets/ui/flourish.svg" class="flourish-svg flip" alt="" aria-hidden="true" />
+                  <div class="center-title">ব্যবসায়ী</div>
+                  <img src="./assets/ui/flourish.svg" class="flourish-svg" alt="" aria-hidden="true" />
+                </div>
                 <div class="center-subtitle">ক্লাসিক ভারতীয় বোর্ড গেম</div>
               </div>
 
-              <div class="club-pot-box">ক্লাব পট: <strong id="club-pot">₹0</strong></div>
-              <div id="event-banners" class="event-banners"></div>
-              <div id="turn-banner" class="turn-banner">কার দান: প্লেয়ার ১</div>
-
-              <div class="dice-area">
-                <div class="die" id="die-1" data-val="1"></div>
-                <div class="die" id="die-2" data-val="1"></div>
+              <!-- সেন্টার ফিচার্ড প্রপার্টি পোস্টকার্ড -->
+              <div id="center-feature-card" class="feature-card">
+                <div id="fc-header" class="fc-header">কলকাতা</div>
+                <div class="fc-art-frame">
+                  <img id="fc-art" src="./assets/cities/kolkata.svg" alt="" />
+                </div>
+                <div id="fc-price" class="fc-price">মূল্য: ₹৪,৮০০</div>
+                <div id="fc-rent" class="fc-rent">ভাড়া: ₹৫৬০</div>
               </div>
 
+              <div id="event-banners" class="event-banners"></div>
+              <div id="turn-banner" class="turn-banner sr-hidden">কার দান: প্লেয়ার ১</div>
+
+              <!-- ৩D আইভরি ছক্কা -->
+              <div class="dice-area royal-dice-area">
+                <div class="die die-3d d-left" id="die-1" data-val="1"></div>
+                <div class="die die-3d d-right" id="die-2" data-val="1"></div>
+              </div>
+
+              <div class="club-pot-ribbon">
+                <img src="./assets/ui/flourish.svg" class="pot-fl flip" alt="" aria-hidden="true" />
+                <div class="club-pot-box">ক্লাব পট: <strong id="club-pot">₹0</strong></div>
+                <img src="./assets/ui/flourish.svg" class="pot-fl" alt="" aria-hidden="true" />
+              </div>
+
+              <!-- ফ্লোটিং স্মাইলি কয়েন (ট্যাপ করলে ইমোজি বার খুলবে) -->
+              <button id="btn-react-toggle" class="smiley-fab" type="button" title="রিঅ্যাকশন পাঠান" aria-label="রিঅ্যাকশন পাঠান">
+                <img src="./assets/ui/smiley-coin.svg" alt="" />
+              </button>
+
               <div id="center-actions" class="center-actions desk-actions">
-                <button id="btn-roll" class="btn btn-gold btn-roll shimmer-btn" type="button">🎲 ছক্কা চালো</button>
+                <button id="btn-roll" class="btn btn-gold btn-roll shimmer-btn" type="button">ছক্কা চালো</button>
                 <button id="btn-end-turn" class="btn btn-maroon btn-sm hidden" type="button">দান শেষ করুন</button>
                 <button id="btn-jail-pay" class="btn btn-outline btn-sm hidden" type="button">₹500 জরিমানা</button>
                 <button id="btn-jail-card" class="btn btn-outline btn-sm hidden" type="button">মুক্তির কার্ড</button>
               </div>
 
-              <!-- লাইভ ইমোজি রিঅ্যাকশন বার -->
-              <div class="emoji-bar" aria-label="রিঅ্যাকশন পাঠান">
+              <!-- লাইভ ইমোজি রিঅ্যাকশন ট্রে -->
+              <div id="emoji-tray" class="emoji-bar hidden-tray" aria-label="রিঅ্যাকশন পাঠান">
                 <button class="react-btn" data-emoji="😂" type="button">😂</button>
                 <button class="react-btn" data-emoji="🔥" type="button">🔥</button>
                 <button class="react-btn" data-emoji="💸" type="button">💸</button>
@@ -338,7 +378,7 @@
               </div>
 
               <div class="news-box">
-                <div class="news-head">📰 খেলার খবর</div>
+                <div class="news-head">খেলার খবর</div>
                 <div id="news-log" class="news-log"></div>
               </div>
             </div>
@@ -350,24 +390,41 @@
           <h3 class="panel-heading">খেলোয়াড়দের হিসাব</h3>
           <div id="players-panel" class="players-panel"></div>
           <div class="mini-deck-info">
-            <div class="deck-chip chance-chip">❓ চান্স কার্ড</div>
-            <div class="deck-chip chest-chip">🎁 কমিউনিটি চেস্ট</div>
+            <div class="deck-chip chance-chip">চান্স কার্ড</div>
+            <div class="deck-chip chest-chip">কমিউনিটি চেস্ট</div>
           </div>
         </aside>
       </div>
 
-      <!-- মোবাইল স্টিকি বটম ডক -->
-      <nav id="mobile-dock" class="mobile-dock" aria-label="মোবাইল কন্ট্রোল">
-        <button id="dock-props" class="dock-mini" type="button"><span>🏘️</span><small>প্রপার্টি</small></button>
-        <button id="dock-trade" class="dock-mini" type="button"><span>🤝</span><small>ট্রেড</small></button>
-        <button id="dock-primary" class="dock-primary shimmer-btn" type="button">🎲 ছক্কা চালো</button>
-        <button id="dock-news" class="dock-mini" type="button"><span>📰</span><small>খবর</small></button>
-        <button id="dock-rules" class="dock-mini" type="button"><span>📜</span><small>নিয়ম</small></button>
+      <div class="royal-frieze royal-frieze-bottom" aria-hidden="true"></div>
+
+      <!-- মোবাইল বটম ডক (মকআপ অনুযায়ী উঁচু সোনালী ছক্কা চালো বাটন!) -->
+      <nav id="mobile-dock" class="mobile-dock royal-dock" aria-label="মোবাইল কন্ট্রোল">
+        <button id="dock-props" class="dock-mini" type="button">
+          <img src="./assets/ui/nav-property.svg" class="dock-svg" alt="" />
+          <small>প্রপার্টি</small>
+        </button>
+        <button id="dock-trade" class="dock-mini" type="button">
+          <img src="./assets/ui/nav-trade.svg" class="dock-svg" alt="" />
+          <small>ট্রেড</small>
+        </button>
+        <button id="dock-primary" class="dock-primary royal-roll-btn" type="button">
+          <img src="./assets/ui/dice-btn.svg" class="roll-btn-svg" alt="" />
+          <span id="dock-primary-label">ছক্কা চালো</span>
+        </button>
+        <button id="dock-news" class="dock-mini" type="button">
+          <img src="./assets/ui/nav-news.svg" class="dock-svg" alt="" />
+          <small>খবর</small>
+        </button>
+        <button id="dock-rules" class="dock-mini" type="button">
+          <img src="./assets/ui/nav-rules.svg" class="dock-svg" alt="" />
+          <small>নিয়ম</small>
+        </button>
       </nav>
 
       <div id="mobile-jail-bar" class="mobile-jail-bar hidden">
         <button id="m-jail-pay" class="btn btn-outline btn-sm" type="button">₹500 জরিমানা</button>
-        <button id="m-jail-card" class="btn btn-gold btn-sm hidden" type="button">🗝️ মুক্তির কার্ড</button>
+        <button id="m-jail-card" class="btn btn-gold btn-sm hidden" type="button">মুক্তির কার্ড</button>
       </div>
     </section>
 

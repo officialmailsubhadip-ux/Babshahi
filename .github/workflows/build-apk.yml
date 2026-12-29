@@ -6,6 +6,7 @@ on:
     paths:
       - 'index.html'
       - 'styles.css'
+      - 'theme-royal.css'
       - 'game.js'
       - 'manifest.json'
       - 'sw.js'
@@ -38,7 +39,7 @@ jobs:
       - name: Prepare web assets & app icon source
         run: |
           mkdir -p www resources
-          cp index.html styles.css game.js manifest.json sw.js www/
+          cp index.html styles.css theme-royal.css game.js manifest.json sw.js www/
           cp -r icons www/
           cp -r assets www/
           cp icons/icon-1024.png resources/icon.png
@@ -71,10 +72,10 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release delete v4.0.2 --yes || true
-          git tag -d v4.0.2 || true
-          git push origin :refs/tags/v4.0.2 || true
-          gh release create v4.0.2 Babshahi.apk \
-            --title "ব্যবসায়ী (Babshahi) v4.0.2 — Android APK" \
-            --notes "v4.0.1 আপডেট: Phase 1–3 সম্পূর্ণ! পুজো অফার, বন্ধ, জেলে ভাড়া বন্ধ, জামাই আদর (+₹500), সম্পদ অনুযায়ী কর, বোর্ডে স্পষ্ট মালিকানা ব্যাজ, পাওয়ার কার্ড, টোটো রাইড, দরাদরি, ক্লাব লটারি, মহাজন ঋণ, গোপন মিশন (ট্যাপ-টু-রিভিল), দ্রুত ম্যাচ (২০ রাউন্ড), ও টিম মোড (২ জন খেলোয়াড় হলেই অটো-বট সঙ্গীসহ ২ বনাম ২)!" \
+          gh release delete v5.0.0 --yes || true
+          git tag -d v5.0.0 || true
+          git push origin :refs/tags/v5.0.0 || true
+          gh release create v5.0.0 Babshahi.apk \
+            --title "ব্যবসায়ী (Babshahi) v5.0.0 — Royal Mobile UI" \
+            --notes "v5.0.0 আপডেট: সম্পূর্ণ নতুন রয়্যাল বারগেন্ডি–গোল্ড–ক্রিম মোবাইল UI (390×844 ফিট)! ৪৭টি কাস্টম SVG (১৪টি UI আইকন ও ৩৩টি বোর্ড টাইল), ৪-কলাম জুয়েল-টোন প্লেয়ার কার্ড, সোনালী মকআপ স্টাইল সেন্টার পোস্টকার্ড ও ৩D আইভরি ছক্কা, উঁচু সোনালী ছক্কা চালো ডক এবং অফলাইন ক্যাশ আপডেট (babshahi-v5.0.0)।" \
             --latest

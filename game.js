@@ -82,8 +82,25 @@
     };
   }
 
-  const PLAYER_COLORS = ['#e53935', '#1565c0', '#1b8a49', '#ef8c00'];
-  const PLAYER_BADGES = ['🚗', '💎', '👑', '🚀'];
+  const PLAYER_COLORS = ['#c42c33', '#2d73b3', '#268249', '#d4872e'];
+  const PLAYER_BADGES = ['●', '●', '●', '●'];
+  const PAWN_SVGS = [
+    './assets/ui/pawn-red.svg',
+    './assets/ui/pawn-blue.svg',
+    './assets/ui/pawn-green.svg',
+    './assets/ui/pawn-orange.svg'
+  ];
+  const tileIconPath = (tile) => {
+    if (tile.id === 32) return './assets/tiles/wealth-tax.svg';
+    return `./assets/tiles/${tile.img || 'kolkata'}.svg`;
+  };
+  const tileSideClass = (id) => {
+    if (id === 0 || id === 9 || id === 18 || id === 27) return 'side-corner';
+    if (id >= 1 && id <= 8) return 'side-bottom';
+    if (id >= 10 && id <= 17) return 'side-left';
+    if (id >= 19 && id <= 26) return 'side-top';
+    return 'side-right';
+  };
   const BN_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
   const toBnNum = (n) => String(n).replace(/\d/g, (d) => BN_DIGITS[Number(d)]);
   const formatTimer = (sec) => {
@@ -372,6 +389,14 @@
     clubPot: document.getElementById('club-pot'),
     eventBanners: document.getElementById('event-banners'),
     turnBanner: document.getElementById('turn-banner'),
+    centerFeatureCard: document.getElementById('center-feature-card'),
+    fcHeader: document.getElementById('fc-header'),
+    fcArt: document.getElementById('fc-art'),
+    fcPrice: document.getElementById('fc-price'),
+    fcRent: document.getElementById('fc-rent'),
+    btnReactToggle: document.getElementById('btn-react-toggle'),
+    emojiTray: document.getElementById('emoji-tray'),
+    dockPrimaryLabel: document.getElementById('dock-primary-label'),
     die1: document.getElementById('die-1'),
     die2: document.getElementById('die-2'),
     btnRoll: document.getElementById('btn-roll'),
@@ -512,8 +537,8 @@
   let darkTheme = localStorage.getItem('babshahi_theme') === 'dark';
   function applyTheme() {
     document.body.classList.toggle('dark-theme', darkTheme);
-    el.btnThemeLobby.textContent = darkTheme ? '☀️ লাইট' : '🌙 ডার্ক';
-    el.btnThemeGame.textContent = darkTheme ? '☀️' : '🌙';
+    el.btnThemeLobby.textContent = darkTheme ? 'লাইট' : 'ডার্ক';
+    el.btnThemeGame.textContent = darkTheme ? 'লাইট' : 'ডার্ক';
   }
   applyTheme();
   const toggleTheme = () => { darkTheme = !darkTheme; localStorage.setItem('babshahi_theme', darkTheme ? 'dark' : 'light'); applyTheme(); };
@@ -521,10 +546,10 @@
   el.btnThemeGame.addEventListener('click', toggleTheme);
 
   function updateAudioUI() {
-    el.btnSoundLobby.textContent = sfx.enabled ? '🔊 শব্দ: চালু' : '🔇 শব্দ: বন্ধ';
-    el.btnSoundGame.textContent = sfx.enabled ? '🔊' : '🔇';
-    el.btnVoiceLobby.textContent = voiceEnabled ? '🗣️ কণ্ঠ: চালু' : '🔇 কণ্ঠ: বন্ধ';
-    el.btnVoiceGame.textContent = voiceEnabled ? '🗣️' : '😶';
+    el.btnSoundLobby.textContent = sfx.enabled ? 'শব্দ: চালু' : 'শব্দ: বন্ধ';
+    el.btnSoundGame.textContent = sfx.enabled ? 'শব্দ' : 'নীরব';
+    el.btnVoiceLobby.textContent = voiceEnabled ? 'কণ্ঠ: চালু' : 'কণ্ঠ: বন্ধ';
+    el.btnVoiceGame.textContent = voiceEnabled ? 'কণ্ঠ' : 'বন্ধ';
   }
   updateAudioUI();
   const toggleSound = () => { sfx.toggle(); updateAudioUI(); };
@@ -921,7 +946,7 @@
       row.className = 'p-setup-row';
       const tBadge = teamOn ? `<span class="team-pill team-${i < 2 ? 'A' : 'B'}">${i < 2 ? 'দল ক' : 'দল খ'}</span>` : '';
       row.innerHTML = `
-        <span class="p-pawn-pill" style="background:${PLAYER_COLORS[i]}">${PLAYER_BADGES[i]}</span>
+        <span class="p-pawn-pill" style="background:#fff"><img src="${PAWN_SVGS[i]}" style="width:16px;height:16px;display:block" alt="" /></span>
         <div style="display:flex;align-items:center;gap:4px"><input type="text" maxlength="14" value="${defaultNames[i]}" data-pidx="${i}" class="p-name-in" style="width:100%" />${tBadge}</div>
         <select data-pidx="${i}" class="p-type-in">
           <option value="human" ${i === 0 ? 'selected' : ''}>মানুষ</option>
@@ -947,7 +972,7 @@
     el.panelOnline.classList.remove('hidden'); el.panelLocal.classList.add('hidden');
   });
 
-  // --- বোর্ড নির্মাণ (সব ৩৬টি ঘরেই আইকনিক SVG!) ---
+  // --- বোর্ড নির্মাণ (সব ৩৬টি ঘরেই মকআপ-স্টাইল SVG ও ইন-এজ কালার স্ট্রিপ!) ---
   function buildBoardDOM() {
     const center = el.board.querySelector('.board-center');
     el.board.innerHTML = '';
@@ -957,25 +982,24 @@
       const pos = tileGridCoord(tile.id);
       const cell = document.createElement('div');
       const isCorner = ['go', 'jail', 'club', 'gotojail'].includes(tile.type);
-      cell.className = `tile ${isCorner ? 'corner-tile' : ''}`;
+      cell.className = `tile ${isCorner ? 'corner-tile' : ''} ${tileSideClass(tile.id)}`;
       cell.id = `tile-${tile.id}`;
       cell.style.gridRow = pos.row;
       cell.style.gridColumn = pos.col;
 
-      const bgArt = `<img class="tile-bg-art" src="${tileImgPath(tile)}" alt="" loading="lazy" />`;
       const stripHtml = tile.group
         ? `<div class="tile-strip" style="background:${GROUP_COLORS[tile.group].hex}" id="strip-${tile.id}"></div>`
         : '';
-      const priceHtml = tile.price ? `<div class="tile-price">₹${tile.price.toLocaleString('en-IN')}</div>` : '';
       const ownerBarHtml = isBuyable(tile) ? `<div class="owner-bar" id="owner-${tile.id}"></div>` : '';
+      const nameCls = tile.name.includes(' ')
+        ? 'tile-name tile-multi'
+        : (tile.name.length >= 9 ? 'tile-name tile-long' : 'tile-name');
 
       cell.innerHTML = `
-        ${bgArt}
         ${stripHtml}
-        <div class="tile-body">
-          <div class="tile-name">${tile.name}</div>
-          <div class="tile-state">${tile.state}</div>
-          ${priceHtml}
+        <div class="tile-inner">
+          <img class="tile-svg-icon" src="${tileIconPath(tile)}" alt="" loading="lazy" />
+          <div class="${nameCls}">${tile.name}</div>
         </div>
         ${ownerBarHtml}
         <div class="token-slot" id="tokens-${tile.id}"></div>
@@ -2047,11 +2071,29 @@
     const cur = game.players[game.turn];
     const control = isMyControl();
 
-    el.clubPot.textContent = `₹${game.clubPot.toLocaleString('en-IN')}`;
+    el.clubPot.textContent = `₹${toBnNum(game.clubPot.toLocaleString('en-IN'))}`;
     el.roundPill.textContent = game.features?.quickMode
       ? `রাউন্ড ${toBnNum(game.round)}/${toBnNum(QUICK_MODE_ROUNDS)}`
       : `রাউন্ড ${toBnNum(game.round)}`;
     el.roundPill.classList.remove('hidden');
+
+    // সেন্টার ফিচার্ড প্রপার্টি পোস্টকার্ড (শুরুতে কলকাতা, পরে বর্তমান ঘর)
+    const fTile = cur.pos === 0 ? TILES[35] : TILES[cur.pos];
+    if (fTile && el.fcHeader) {
+      el.fcHeader.textContent = fTile.name;
+      el.fcHeader.style.background = fTile.group
+        ? `linear-gradient(180deg, ${GROUP_COLORS[fTile.group].hex}, ${GROUP_COLORS[fTile.group].hex}dd)`
+        : 'linear-gradient(180deg, #b8332e, #851d1a)';
+      el.fcArt.src = tileImgPath(fTile);
+      if (isBuyable(fTile)) {
+        const fRent = fTile.type === 'city' ? fTile.rents[0] : (fTile.type === 'utility' ? 420 : (fTile.rents ? fTile.rents[0] : 0));
+        el.fcPrice.textContent = `মূল্য: ₹${toBnNum(fTile.price.toLocaleString('en-IN'))}`;
+        el.fcRent.textContent = `ভাড়া: ₹${toBnNum(fRent.toLocaleString('en-IN'))}`;
+      } else {
+        el.fcPrice.textContent = fTile.state;
+        el.fcRent.textContent = '';
+      }
+    }
 
     const evChips = [];
     if (game.features?.pujoOffer && game.pujoOffer) {
@@ -2063,7 +2105,7 @@
     }
     el.eventBanners.innerHTML = evChips.join('');
 
-    el.turnBanner.textContent = `কার দান: ${cur.badge} ${cur.name}${cur.inJail ? ' (জেলে)' : ''}`;
+    el.turnBanner.textContent = `কার দান: ${cur.name}${cur.inJail ? ' (জেলে)' : ''}`;
     drawDie(el.die1, game.dice[0]); drawDie(el.die2, game.dice[1]);
     updateTimerPill();
 
@@ -2074,9 +2116,13 @@
     el.btnJailPay.classList.toggle('hidden', !(game.phase === 'roll' && cur.inJail && control));
     el.btnJailCard.classList.toggle('hidden', !(game.phase === 'roll' && cur.inJail && cur.jailCards > 0 && control));
 
-    if (game.phase === 'end' && game.winner === null) { el.dockPrimary.textContent = 'দান শেষ করুন →'; el.dockPrimary.disabled = !control; }
-    else if (game.phase === 'roll' && game.winner === null) { el.dockPrimary.textContent = cur.isBot ? `🤖 ${cur.name}…` : '🎲 ছক্কা চালো'; el.dockPrimary.disabled = !control || busy; }
-    else { el.dockPrimary.textContent = 'অপেক্ষা করুন…'; el.dockPrimary.disabled = true; }
+    const setDockLabel = (txt) => {
+      if (el.dockPrimaryLabel) el.dockPrimaryLabel.textContent = txt;
+      else el.dockPrimary.textContent = txt;
+    };
+    if (game.phase === 'end' && game.winner === null) { setDockLabel('দান শেষ'); el.dockPrimary.disabled = !control; }
+    else if (game.phase === 'roll' && game.winner === null) { setDockLabel(cur.isBot ? `${cur.name}…` : 'ছক্কা চালো'); el.dockPrimary.disabled = !control || busy; }
+    else { setDockLabel('অপেক্ষা…'); el.dockPrimary.disabled = true; }
     el.mobileJailBar.classList.toggle('hidden', !(game.phase === 'roll' && cur.inJail && control));
     el.mJailCard.classList.toggle('hidden', cur.jailCards <= 0);
 
@@ -2193,7 +2239,7 @@
           const ob = document.createElement('span');
           ob.className = 'owner-badge';
           ob.title = ownerP.name;
-          ob.textContent = ownerP.badge;
+          ob.innerHTML = `<img src="${PAWN_SVGS[ownerP.id] || PAWN_SVGS[0]}" alt="" />`;
           cell.appendChild(ob);
           if (ownerBar) ownerBar.style.background = ownerP.color;
         } else if (ownerBar) {
@@ -2219,8 +2265,7 @@
       if (!slot) return;
       const tok = document.createElement('div');
       tok.className = `token ${p.id === game.turn && game.winner === null ? 'is-turn' : ''}`;
-      tok.style.background = p.color;
-      tok.innerHTML = `<span class="tok-icon">${p.badge}</span>`;
+      tok.innerHTML = `<img src="${PAWN_SVGS[p.id] || PAWN_SVGS[0]}" alt="${p.name}" />`;
       slot.appendChild(tok);
     });
     // যে ঘরে ৩ বা ৪টি গুটি একসাথে আছে সেখানে একটু ছোট করে সাজানো
@@ -2236,19 +2281,30 @@
       const flash = p.cash > prev ? 'flash-plus' : (p.cash < prev ? 'flash-minus' : '');
       lastCash[p.id] = p.cash;
 
+      const isAct = p.id === game.turn && !p.bankrupt;
       const card = document.createElement('div');
-      card.className = `player-card ${p.id === game.turn && !p.bankrupt ? 'active' : ''} ${p.bankrupt ? 'bankrupt' : ''}`;
+      card.className = `player-card ${isAct ? 'active' : ''} ${p.bankrupt ? 'bankrupt' : ''}`;
       const tTag = game.features?.teamMode && p.team ? `<span class="team-pill team-${p.team}">${teamLabel(p.team)}</span>` : '';
       const loanTag = game.features?.mahajonLoan && p.loan > 0 ? `<span class="pc-tag loan">ঋণ ₹${p.loan}</span>` : '';
-      card.innerHTML = `<div class="pc-top"><span class="p-pawn-pill" style="background:${p.color}">${p.badge}</span><span class="pc-name">${p.name} ${p.isBot ? '🤖' : ''}${tTag}</span><span class="pc-cash ${flash}">₹${p.cash.toLocaleString('en-IN')}</span></div>
-        <div class="pc-meta"><span class="pc-tag">📍 ${locName}</span><span class="pc-tag">শহর: ${ownedCount}</span>${loanTag}${p.inJail ? '<span class="pc-tag jail">জেলে</span>' : ''}${p.jailCards > 0 ? `<span class="pc-tag">🗝️ ${p.jailCards}</span>` : ''}</div>`;
+      card.innerHTML = `<div class="pc-top"><span class="p-pawn-pill" style="background:#fff"><img src="${PAWN_SVGS[p.id]}" style="width:18px;height:18px" alt="" /></span><span class="pc-name">${p.name}${tTag}</span><span class="pc-cash ${flash}">₹${toBnNum(p.cash.toLocaleString('en-IN'))}</span></div>
+        <div class="pc-meta"><span class="pc-tag">${locName}</span><span class="pc-tag">শহর: ${toBnNum(ownedCount)}</span>${loanTag}${p.inJail ? '<span class="pc-tag jail">জেলে</span>' : ''}${p.jailCards > 0 ? `<span class="pc-tag">মুক্তি: ${toBnNum(p.jailCards)}</span>` : ''}</div>`;
       el.playersPanel.appendChild(card);
 
+      // মকআপ অনুযায়ী জুয়েল-টোন ৪-কলাম মোবাইল প্লেয়ার কার্ড!
       const chip = document.createElement('div');
-      chip.className = `mp-chip ${p.id === game.turn && !p.bankrupt ? 'active' : ''} ${p.bankrupt ? 'bankrupt' : ''}`;
-      chip.innerHTML = `<div class="mp-top"><span class="p-pawn-pill" style="width:18px;height:18px;font-size:10px;background:${p.color}">${p.badge}</span><span>${p.name}${p.isBot ? '🤖' : ''}${tTag}</span></div>
-        <div class="mp-row2"><span class="mp-cash ${flash}">₹${p.cash.toLocaleString('en-IN')}</span><span class="mp-sub">শহর: ${ownedCount}${p.loan > 0 ? ' · ঋণ' : ''}</span></div>
-        <div class="mp-loc">📍 ${locName}${p.inJail ? ' · জেলে' : ''}</div>`;
+      chip.className = `r-pcard pc-${p.id} ${isAct ? 'active' : ''} ${p.bankrupt ? 'bankrupt' : ''}`;
+      const crownHtml = isAct
+        ? `<img src="./assets/ui/crown.svg" class="r-crown-top" alt="" /><span class="r-crown-corner"><img src="./assets/ui/crown.svg" alt="" /></span>`
+        : '';
+      const turnPillHtml = isAct ? `<span class="r-turn-pill">চলতি দান</span>` : '';
+      chip.innerHTML = `
+        ${crownHtml}
+        <div class="r-medallion"><img src="${PAWN_SVGS[p.id]}" alt="${p.name}" /></div>
+        <div class="r-pname">${p.name}</div>
+        <div class="r-pcash ${flash}">₹${toBnNum(p.cash.toLocaleString('en-IN'))}</div>
+        ${p.inJail ? '<div class="r-meta-mini">জেলে</div>' : (game.features?.teamMode && p.team ? `<div class="r-meta-mini">${teamLabel(p.team)}</div>` : '')}
+        ${turnPillHtml}
+      `;
       el.mobilePlayersStrip.appendChild(chip);
     });
 
@@ -2258,12 +2314,12 @@
     if (game.winner !== null) {
       stopMatchTimer();
       const w = game.players[game.winner];
-      el.winnerTitle.textContent = game.winningTeam ? `🛡️ ${teamLabel(game.winningTeam)} বিজয়ী!` : `${w.badge} ${w.name} বিজয়ী!`;
+      el.winnerTitle.textContent = game.winningTeam ? `${teamLabel(game.winningTeam)} বিজয়ী!` : `${w.name} বিজয়ী!`;
       el.winnerDesc.textContent = game.winReason || `মোট সম্পদ: ₹${calcNetWorth(w.id).toLocaleString('en-IN')} · নগদ: ₹${w.cash.toLocaleString('en-IN')}`;
       el.statsTableWrap.innerHTML = `
         <table class="stats-table">
           <thead><tr><th>খেলোয়াড়</th><th>মোট সম্পদ</th><th>নগদ</th><th>ঋণ</th><th>ভাড়া পেল</th></tr></thead>
-          <tbody>${game.players.map((p) => `<tr><td>${p.badge} ${p.name}${game.features?.teamMode && p.team ? ` (${teamLabel(p.team)})` : ''}</td><td>₹${calcNetWorth(p.id).toLocaleString('en-IN')}</td><td>₹${p.cash.toLocaleString('en-IN')}</td><td>₹${p.loan || 0}</td><td>₹${p.stats?.rentCollected || 0}</td></tr>`).join('')}</tbody>
+          <tbody>${game.players.map((p) => `<tr><td><img src="${PAWN_SVGS[p.id] || PAWN_SVGS[0]}" style="width:14px;height:14px;vertical-align:middle;margin-right:3px" alt="" />${p.name}${game.features?.teamMode && p.team ? ` (${teamLabel(p.team)})` : ''}</td><td>₹${calcNetWorth(p.id).toLocaleString('en-IN')}</td><td>₹${p.cash.toLocaleString('en-IN')}</td><td>₹${p.loan || 0}</td><td>₹${p.stats?.rentCollected || 0}</td></tr>`).join('')}</tbody>
         </table>`;
       el.winnerModal.classList.remove('hidden');
     } else {
@@ -2307,7 +2363,7 @@
     const teamOn = Boolean(document.getElementById('ft-online-team')?.checked);
     const raw = [{ name: myOnlineName(), isBot: false }, ...guestConns.map((g) => ({ name: g.name, isBot: false })), ...onlineBots];
     const displayList = teamOn && raw.length >= 2 ? arrangeTeamConfigs(raw) : raw;
-    el.waitingPlayers.innerHTML = displayList.map((p, i) => `<div>${PLAYER_BADGES[i]}. ${p.name}${p.isBot ? ' 🤖' : ''}${teamOn ? ` <span class="team-pill team-${i < 2 ? 'A' : 'B'}">${i < 2 ? 'দল ক' : 'দল খ'}</span>` : ''}</div>`).join('')
+    el.waitingPlayers.innerHTML = displayList.map((p, i) => `<div>${toBnNum(i + 1)}. <img src="${PAWN_SVGS[i] || PAWN_SVGS[0]}" style="width:14px;height:14px;vertical-align:middle;margin-right:3px" alt="" />${p.name}${p.isBot ? ' (বট)' : ''}${teamOn ? ` <span class="team-pill team-${i < 2 ? 'A' : 'B'}">${i < 2 ? 'দল ক' : 'দল খ'}</span>` : ''}</div>`).join('')
       + (teamOn && raw.length === 2 ? '<div class="modal-sub" style="color:#1b5e20;margin:4px 0 0">✅ ২ জনের প্রত্যেকের সাথে ১ জন করে AI বট সঙ্গী যোগ হয়েছে!</div>' : '')
       + (teamOn && raw.length === 3 ? '<div class="modal-sub" style="color:#1b5e20;margin:4px 0 0">✅ দল সমান করতে ১ জন AI বট যোগ হয়েছে!</div>' : '');
     el.btnAddOnlineBot.disabled = raw.length >= 4;
@@ -2439,9 +2495,19 @@
   });
   el.btnCancelRoom.addEventListener('click', goHome);
 
-  // --- রিঅ্যাকশন বাটন ---
+  // --- রিঅ্যাকশন টগল ও বাটন ---
+  el.btnReactToggle?.addEventListener('click', () => {
+    el.emojiTray?.classList.toggle('hidden-tray');
+  });
+  el.centerFeatureCard?.addEventListener('click', () => {
+    if (!game) return;
+    const cur = game.players[game.turn];
+    const fTile = cur.pos === 0 ? TILES[35] : TILES[cur.pos];
+    if (fTile) openInspectSheet(fTile);
+  });
   document.querySelectorAll('.react-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
+      el.emojiTray?.classList.add('hidden-tray');
       const emoji = btn.dataset.emoji;
       const myNm = game ? game.players[mode === 'online' ? myPeerIdx : game.turn].name : myOnlineName();
       showReactionBurst(emoji, myNm);
@@ -2577,7 +2643,7 @@
     if (!game) return;
     const pIdx = mode === 'online' ? myPeerIdx : game.turn;
     const p = game.players[pIdx];
-    el.powerOwnerLine.textContent = `${p.badge} ${p.name}-এর পাওয়ার কার্ড:`;
+    el.powerOwnerLine.textContent = `${p.name}-এর পাওয়ার কার্ড:`;
     el.lockPickerWrap.classList.add('hidden');
     const cards = p.powerCards || [];
     el.powerList.innerHTML = cards.length === 0
@@ -2614,7 +2680,7 @@
     if (!game) return;
     const pIdx = mode === 'online' ? myPeerIdx : game.turn;
     const p = game.players[pIdx];
-    el.bankOwnerLine.textContent = `${p.badge} ${p.name} — নগদ: ₹${p.cash.toLocaleString('en-IN')}`;
+    el.bankOwnerLine.textContent = `${p.name} — নগদ: ₹${p.cash.toLocaleString('en-IN')}`;
     el.loanSection.classList.toggle('hidden', !game.features?.mahajonLoan);
     if (game.features?.mahajonLoan) {
       el.loanStatus.textContent = p.loan > 0
