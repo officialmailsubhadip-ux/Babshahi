@@ -1,0 +1,17 @@
+{
+  "name": "ব্যবসায়ী — ক্লাসিক ইন্ডিয়ান বোর্ড গেম",
+  "short_name": "ব্যবসায়ী",
+  "description": "ক্লাসিক ভারতীয় ব্যবসায়িক বোর্ড গেম — ২–৪ জন খেলোয়াড়, AI বট ও অনলাইন রুম কোড মাল্টিপ্লেয়ার।",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#4e0f14",
+  "theme_color": "#7b1b22",
+  "lang": "bn",
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "./icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
