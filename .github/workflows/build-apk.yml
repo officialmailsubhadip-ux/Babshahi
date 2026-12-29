@@ -71,10 +71,10 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release delete v3.0.0 --yes || true
-          git tag -d v3.0.0 || true
-          git push origin :refs/tags/v3.0.0 || true
-          gh release create v3.0.0 Babshahi.apk \
-            --title "ব্যবসায়ী (Babshahi) v3.0.0 — Android APK" \
-            --notes "ডাউনলোড করুন **Babshahi.apk**! নতুন v3.0-এ থাকছে: নিলাম (Auction), শহর ও টাকা ট্রেড, অটো-সেভ ও রিজিউম, লাইভ ইমোজি রিঅ্যাকশন, বাংলা ভয়েস অ্যানাউন্সার, ডার্ক/রয়্যাল নাইট থিম, সব ৩৬ ঘরের আইকনিক SVG আর্ট, অনলাইন রুমে AI বট ও ধাপে ধাপে টোকেন হাঁটা, ম্যাচ স্ট্যাটস, লিডারবোর্ড ও আসল Android লঞ্চার আইকন!" \
+          gh release delete v3.1.0 --yes || true
+          git tag -d v3.1.0 || true
+          git push origin :refs/tags/v3.1.0 || true
+          gh release create v3.1.0 Babshahi.apk \
+            --title "ব্যবসায়ী (Babshahi) v3.1.0 — Android APK" \
+            --notes "v3.1.0 আপডেট: বড় ও স্পষ্ট ৩D আইকনিক গুটি (🚗💎👑🚀) + সোনালী অ্যারো হাইলাইট, ফোনে পুরো স্ক্রিন জুড়ে বড় শহরের বক্স (Portrait Tall Board), ২×২ প্লেয়ার কার্ড (📍 লোকেশনসহ), উজ্জ্বল ছক্কা চালো বাটন, এবং দ্রুত ম্যাচ / টাইমার মোড (১০/১৫/২০/৩০ মিনিট) + মোট সম্পদ (Net Worth) হিসাব!" \
             --latest

@@ -9,10 +9,16 @@
   const SAVE_KEY = 'babshahi_save_v3';
   const LB_KEY = 'babshahi_lb_v3';
 
-  const PLAYER_COLORS = ['#c62828', '#1565c0', '#1e874a', '#d98a00'];
-  const PLAYER_BADGES = ['১', '২', '৩', '৪'];
+  const PLAYER_COLORS = ['#e53935', '#1565c0', '#1b8a49', '#ef8c00'];
+  const PLAYER_BADGES = ['🚗', '💎', '👑', '🚀'];
   const BN_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
   const toBnNum = (n) => String(n).replace(/\d/g, (d) => BN_DIGITS[Number(d)]);
+  const formatTimer = (sec) => {
+    const s = Math.max(0, Math.floor(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+  };
 
   const GROUP_COLORS = {
     brown:  { hex: '#7a4424', name: 'খয়েরি গ্রুপ' },
@@ -236,6 +242,7 @@
     panelLocal: document.getElementById('panel-local'),
     panelOnline: document.getElementById('panel-online'),
     playerCount: document.getElementById('player-count'),
+    matchTimer: document.getElementById('match-timer'),
     playerSetupList: document.getElementById('player-setup-list'),
     btnStartLocal: document.getElementById('btn-start-local'),
     btnResumeSave: document.getElementById('btn-resume-save'),
@@ -243,6 +250,7 @@
     btnLeaderboard: document.getElementById('btn-leaderboard'),
 
     onlineName: document.getElementById('online-name'),
+    onlineTimer: document.getElementById('online-timer'),
     btnCreateRoom: document.getElementById('btn-create-room'),
     roomCodeInput: document.getElementById('room-code-input'),
     btnJoinRoom: document.getElementById('btn-join-room'),
@@ -272,6 +280,7 @@
     btnInstallApp: document.getElementById('btn-install-app'),
 
     btnHome: document.getElementById('btn-home'),
+    timerPill: document.getElementById('timer-pill'),
     onlineBadge: document.getElementById('online-badge'),
     btnTradeDesk: document.getElementById('btn-trade-desk'),
     btnMyProps: document.getElementById('btn-my-props'),
@@ -461,11 +470,77 @@
   let pendingCard = null;
   let toastTimer = null;
   let lastCash = {};
+  let timerInterval = null;
+
+  function calcNetWorth(pIdx) {
+    const p = game.players[pIdx];
+    let total = p.cash;
+    Object.keys(game.props).forEach((tid) => {
+      const pr = game.props[tid];
+      if (pr.owner === pIdx) {
+        const tile = TILES[Number(tid)];
+        total += pr.mortgaged ? Math.floor(tile.price * 0.5) : tile.price;
+        if (tile.houseCost && pr.houses > 0) total += pr.houses * Math.floor(tile.houseCost * 0.5);
+      }
+    });
+    return total;
+  }
+
+  function stopMatchTimer() {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+
+  function updateTimerPill() {
+    if (!game || !game.timerEndAt || game.winner !== null) {
+      el.timerPill.classList.add('hidden');
+      return;
+    }
+    const remSec = Math.max(0, Math.ceil((game.timerEndAt - Date.now()) / 1000));
+    el.timerPill.textContent = `⏱️ ${toBnNum(formatTimer(remSec))}`;
+    el.timerPill.classList.toggle('urgent', remSec <= 60);
+    el.timerPill.classList.remove('hidden');
+
+    if (remSec <= 0 && (mode === 'local' || role === 'host')) {
+      finishByTimer();
+    }
+  }
+
+  function startMatchTimer() {
+    stopMatchTimer();
+    if (!game || !game.timerEndAt) {
+      el.timerPill.classList.add('hidden');
+      return;
+    }
+    updateTimerPill();
+    timerInterval = setInterval(updateTimerPill, 1000);
+  }
+
+  function finishByTimer() {
+    stopMatchTimer();
+    if (!game || game.winner !== null) return;
+    const alive = game.players.filter((p) => !p.bankrupt);
+    if (alive.length === 0) return;
+    alive.sort((a, b) => calcNetWorth(b.id) - calcNetWorth(a.id));
+    const winner = alive[0];
+    const nw = calcNetWorth(winner.id);
+    game.winner = winner.id;
+    game.winReason = `⏱️ সময় শেষ! সর্বোচ্চ মোট সম্পদ ₹${nw.toLocaleString('en-IN')}`;
+    addLog(`⏱️ সময় শেষ! ${winner.name} মোট ₹${nw.toLocaleString('en-IN')} সম্পদ নিয়ে বিজয়ী!`);
+    speakBn(`সময় শেষ! ${winner.name} বিজয়ী!`);
+    sfx.win();
+    haptic([80, 50, 120]);
+    fireConfetti(140);
+    recordLeaderboard(winner);
+    clearLocalSave();
+    syncAll();
+  }
 
   // --- অটো-সেভ ও লিডারবোর্ড ---
   function saveLocalGame() {
     if (mode !== 'local' || !game || game.winner !== null) return;
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify({ game, pendingCard })); } catch (_) {}
+    const timerRemainingSec = game.timerEndAt ? Math.max(1, Math.ceil((game.timerEndAt - Date.now()) / 1000)) : 0;
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify({ game, pendingCard, timerRemainingSec })); } catch (_) {}
   }
   function clearLocalSave() {
     try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
@@ -514,7 +589,7 @@
       const row = document.createElement('div');
       row.className = 'p-setup-row';
       row.innerHTML = `
-        <span class="p-color-dot" style="background:${PLAYER_COLORS[i]}"></span>
+        <span class="p-pawn-pill" style="background:${PLAYER_COLORS[i]}">${PLAYER_BADGES[i]}</span>
         <input type="text" maxlength="14" value="${defaultNames[i]}" data-pidx="${i}" class="p-name-in" />
         <select data-pidx="${i}" class="p-type-in">
           <option value="human" ${i === 0 ? 'selected' : ''}>মানুষ</option>
@@ -615,11 +690,12 @@
   }
   drawDie(el.die1, 1); drawDie(el.die2, 1);
 
-  function createGameState(playersConfig) {
+  function createGameState(playersConfig, timerMinutes = 0) {
     const props = {};
     TILES.forEach((t) => { if (isBuyable(t)) props[t.id] = { owner: null, houses: 0, mortgaged: false }; });
     lastCash = {};
     playersConfig.forEach((_, i) => (lastCash[i] = STARTING_CASH));
+    const mins = Number(timerMinutes) || 0;
     return {
       players: playersConfig.map((p, i) => ({
         id: i, name: p.name, isBot: !!p.isBot,
@@ -635,10 +711,13 @@
       doubles: 0,
       clubPot: 0,
       pendingTileId: null,
-      auction: null, // { tileId, bid, leaderId, activeIds, idx }
-      pendingTrade: null, // { fromId, toId, offerProps, wantProps, offerCash, wantCash }
+      auction: null,
+      pendingTrade: null,
+      timerMinutes: mins,
+      timerEndAt: mins > 0 ? Date.now() + mins * 60 * 1000 : null,
+      winReason: '',
       winner: null,
-      logs: ['খেলা শুরু হয়েছে! সবাই ₹15,000 নিয়ে প্রস্তুত।']
+      logs: [mins > 0 ? `দ্রুত ম্যাচ শুরু (${toBnNum(mins)} মিনিট)! সবাই ₹15,000 নিয়ে প্রস্তুত।` : 'খেলা শুরু হয়েছে! সবাই ₹15,000 নিয়ে প্রস্তুত।']
     };
   }
 
@@ -1231,8 +1310,9 @@
     const control = isMyControl();
 
     el.clubPot.textContent = `₹${game.clubPot.toLocaleString('en-IN')}`;
-    el.turnBanner.textContent = `কার দান: ${cur.name}${cur.inJail ? ' (জেলে)' : ''}`;
+    el.turnBanner.textContent = `কার দান: ${cur.badge} ${cur.name}${cur.inJail ? ' (জেলে)' : ''}`;
     drawDie(el.die1, game.dice[0]); drawDie(el.die2, game.dice[1]);
+    updateTimerPill();
 
     el.btnRoll.classList.toggle('hidden', game.phase !== 'roll' || game.winner !== null);
     el.btnRoll.disabled = !control || busy;
@@ -1298,27 +1378,35 @@
       const slot = document.getElementById(`tokens-${p.pos}`);
       if (!slot) return;
       const tok = document.createElement('div');
-      tok.className = 'token'; tok.style.background = p.color; tok.textContent = p.badge;
+      tok.className = `token ${p.id === game.turn && game.winner === null ? 'is-turn' : ''}`;
+      tok.style.background = p.color;
+      tok.innerHTML = `<span class="tok-icon">${p.badge}</span>`;
       slot.appendChild(tok);
+    });
+    // যে ঘরে ৩ বা ৪টি গুটি একসাথে আছে সেখানে একটু ছোট করে সাজানো
+    document.querySelectorAll('.token-slot').forEach((slot) => {
+      slot.classList.toggle('crowded', slot.children.length >= 3);
     });
 
     el.playersPanel.innerHTML = ''; el.mobilePlayersStrip.innerHTML = '';
     game.players.forEach((p) => {
       const ownedCount = Object.values(game.props).filter((pr) => pr.owner === p.id).length;
+      const locName = TILES[p.pos]?.name || 'শুরু';
       const prev = lastCash[p.id] ?? p.cash;
       const flash = p.cash > prev ? 'flash-plus' : (p.cash < prev ? 'flash-minus' : '');
       lastCash[p.id] = p.cash;
 
       const card = document.createElement('div');
       card.className = `player-card ${p.id === game.turn && !p.bankrupt ? 'active' : ''} ${p.bankrupt ? 'bankrupt' : ''}`;
-      card.innerHTML = `<div class="pc-top"><span class="pc-dot" style="background:${p.color}"></span><span class="pc-name">${p.name} ${p.isBot ? '🤖' : ''}</span><span class="pc-cash ${flash}">₹${p.cash.toLocaleString('en-IN')}</span></div>
-        <div class="pc-meta"><span class="pc-tag">প্রপার্টি: ${ownedCount}</span>${p.inJail ? '<span class="pc-tag jail">জেলে</span>' : ''}${p.jailCards > 0 ? `<span class="pc-tag">🗝️ ${p.jailCards}</span>` : ''}</div>`;
+      card.innerHTML = `<div class="pc-top"><span class="p-pawn-pill" style="background:${p.color}">${p.badge}</span><span class="pc-name">${p.name} ${p.isBot ? '🤖' : ''}</span><span class="pc-cash ${flash}">₹${p.cash.toLocaleString('en-IN')}</span></div>
+        <div class="pc-meta"><span class="pc-tag">📍 ${locName}</span><span class="pc-tag">শহর: ${ownedCount}</span>${p.inJail ? '<span class="pc-tag jail">জেলে</span>' : ''}${p.jailCards > 0 ? `<span class="pc-tag">🗝️ ${p.jailCards}</span>` : ''}</div>`;
       el.playersPanel.appendChild(card);
 
       const chip = document.createElement('div');
       chip.className = `mp-chip ${p.id === game.turn && !p.bankrupt ? 'active' : ''} ${p.bankrupt ? 'bankrupt' : ''}`;
-      chip.innerHTML = `<div class="mp-top"><span class="pc-dot" style="width:11px;height:11px;background:${p.color}"></span><span>${p.name}</span></div>
-        <div class="mp-cash ${flash}">₹${p.cash.toLocaleString('en-IN')}</div><div class="mp-sub">প্রপার্টি: ${ownedCount}${p.inJail ? ' · জেলে' : ''}</div>`;
+      chip.innerHTML = `<div class="mp-top"><span class="p-pawn-pill" style="width:18px;height:18px;font-size:10px;background:${p.color}">${p.badge}</span><span>${p.name}${p.isBot ? '🤖' : ''}</span></div>
+        <div class="mp-row2"><span class="mp-cash ${flash}">₹${p.cash.toLocaleString('en-IN')}</span><span class="mp-sub">শহর: ${ownedCount}</span></div>
+        <div class="mp-loc">📍 ${locName}${p.inJail ? ' · জেলে' : ''}</div>`;
       el.mobilePlayersStrip.appendChild(chip);
     });
 
@@ -1326,13 +1414,14 @@
     el.newsModalLog.innerHTML = game.logs.map((l) => `<div class="news-item">${l}</div>`).join('');
 
     if (game.winner !== null) {
+      stopMatchTimer();
       const w = game.players[game.winner];
-      el.winnerTitle.textContent = `${w.name} বিজয়ী!`;
-      el.winnerDesc.textContent = `মোট নগদ: ₹${w.cash.toLocaleString('en-IN')}`;
+      el.winnerTitle.textContent = `${w.badge} ${w.name} বিজয়ী!`;
+      el.winnerDesc.textContent = game.winReason || `মোট সম্পদ: ₹${calcNetWorth(w.id).toLocaleString('en-IN')} · নগদ: ₹${w.cash.toLocaleString('en-IN')}`;
       el.statsTableWrap.innerHTML = `
         <table class="stats-table">
-          <thead><tr><th>খেলোয়াড়</th><th>নগদ</th><th>শহর</th><th>ভাড়া পেল</th><th>জেল</th></tr></thead>
-          <tbody>${game.players.map((p) => `<tr><td>${p.name}</td><td>₹${p.cash}</td><td>${p.stats?.propsBought || 0}</td><td>₹${p.stats?.rentCollected || 0}</td><td>${p.stats?.jailVisits || 0}</td></tr>`).join('')}</tbody>
+          <thead><tr><th>খেলোয়াড়</th><th>মোট সম্পদ</th><th>নগদ</th><th>শহর</th><th>ভাড়া পেল</th></tr></thead>
+          <tbody>${game.players.map((p) => `<tr><td>${p.badge} ${p.name}</td><td>₹${calcNetWorth(p.id).toLocaleString('en-IN')}</td><td>₹${p.cash.toLocaleString('en-IN')}</td><td>${p.stats?.propsBought || 0}</td><td>₹${p.stats?.rentCollected || 0}</td></tr>`).join('')}</tbody>
         </table>`;
       el.winnerModal.classList.remove('hidden');
     } else {
@@ -1413,10 +1502,12 @@
 
   el.btnStartOnline.addEventListener('click', () => {
     const configs = [{ name: myOnlineName(), isBot: false }, ...guestConns.map((g) => ({ name: g.name, isBot: false })), ...onlineBots];
+    const mins = Number(el.onlineTimer?.value || 0);
     el.waitingModal.classList.add('hidden');
     el.onlineBadge.textContent = `রুম ${roomCode}`; el.onlineBadge.classList.remove('hidden');
     showScreen('game');
-    game = createGameState(configs);
+    game = createGameState(configs, mins);
+    startMatchTimer();
     syncAll();
     maybeBotAct();
   });
@@ -1439,8 +1530,10 @@
         } else if (msg.type === 'react') {
           showReactionBurst(msg.emoji, msg.name);
         } else if (msg.type === 'state') {
+          const hadTimer = !!game?.timerEndAt;
           game = msg.state; pendingCard = msg.pendingCard || null;
           showScreen('game');
+          if (!hadTimer && game.timerEndAt) startMatchTimer();
           if (!msg.quiet) {
             if (game.phase === 'buy' && game.turn === myPeerIdx && game.pendingTileId !== null) showBuyModal(TILES[game.pendingTileId]);
             else el.buyModal.classList.add('hidden');
@@ -1486,10 +1579,12 @@
     const typeInputs = el.playerSetupList.querySelectorAll('.p-type-in');
     const configs = [];
     for (let i = 0; i < nameInputs.length; i++) {
-      configs.push({ name: (nameInputs[i].value || '').trim() || `প্লেয়ার ${PLAYER_BADGES[i]}`, isBot: typeInputs[i].value === 'bot' });
+      configs.push({ name: (nameInputs[i].value || '').trim() || `প্লেয়ার ${i + 1}`, isBot: typeInputs[i].value === 'bot' });
     }
+    const mins = Number(el.matchTimer?.value || 0);
     showScreen('game');
-    game = createGameState(configs);
+    game = createGameState(configs, mins);
+    startMatchTimer();
     syncAll(); maybeBotAct();
   }
   el.btnStartLocal.addEventListener('click', () => (!localStorage.getItem('babshahi_tour_seen') ? openTour(launchLocalMatch) : launchLocalMatch()));
@@ -1499,14 +1594,17 @@
       if (!saved || !saved.game) return;
       cleanupPeer(); mode = 'local'; role = 'host'; myPeerIdx = 0;
       game = saved.game; pendingCard = saved.pendingCard || null;
-      showScreen('game'); render(); maybeBotAct();
+      if (saved.timerRemainingSec > 0) game.timerEndAt = Date.now() + saved.timerRemainingSec * 1000;
+      showScreen('game'); startMatchTimer(); render(); maybeBotAct();
       showToast('আগের খেলা আবার শুরু হয়েছে!');
     } catch (_) { clearLocalSave(); }
   });
 
   function goHome() {
+    stopMatchTimer();
     clearTimeout(botTimer); cleanupPeer();
     game = null; pendingCard = null;
+    el.timerPill.classList.add('hidden');
     ['waitingModal', 'buyModal', 'auctionModal', 'tradeModal', 'tradeOfferModal', 'inspectModal', 'cardModal', 'propsModal', 'newsModal', 'lbModal', 'winnerModal'].forEach((k) => el[k].classList.add('hidden'));
     refreshResumeBtn();
     showScreen('lobby');
@@ -1518,7 +1616,10 @@
   el.btnPlayAgain.addEventListener('click', () => {
     el.winnerModal.classList.add('hidden');
     if (mode === 'local') launchLocalMatch();
-    else if (role === 'host') { game = createGameState(game.players.map((p) => ({ name: p.name, isBot: p.isBot }))); syncAll(); maybeBotAct(); }
+    else if (role === 'host') {
+      game = createGameState(game.players.map((p) => ({ name: p.name, isBot: p.isBot })), game.timerMinutes || 0);
+      startMatchTimer(); syncAll(); maybeBotAct();
+    }
   });
 
   const doRoll = () => (mode === 'online' && role === 'guest' ? sendHost({ type: 'roll' }) : hostRollDice());

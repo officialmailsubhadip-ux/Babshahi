@@ -1419,3 +1419,258 @@ body.dark-theme .pc-tag { background: #382e46; color: #ffe6a8; }
   .emoji-bar { gap: 4px; }
   .trade-cols { grid-template-columns: 1fr; }
 }
+
+/* ====== v3.1.0: Timer Pill ====== */
+.timer-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  background: #fff3c4;
+  color: var(--maroon-deep);
+  border: 1.5px solid var(--gold);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.16);
+  white-space: nowrap;
+}
+.timer-pill.urgent {
+  background: #c62828;
+  color: #fff;
+  border-color: #ffe08a;
+  animation: pulseScale 0.85s infinite ease-in-out;
+}
+body.dark-theme .timer-pill {
+  background: #3a2b18;
+  color: #ffe08a;
+  border-color: #dca028;
+}
+body.dark-theme .timer-pill.urgent {
+  background: #b71c1c;
+  color: #fff;
+}
+
+/* ====== v3.1.0: Unmistakable Distinct 3D Pawn Tokens ("Guti") ====== */
+.token-slot {
+  position: absolute;
+  inset: auto 2px 4px 2px;
+  top: 24%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  align-content: flex-end;
+  gap: 3px;
+  pointer-events: none;
+  z-index: 8;
+}
+.token {
+  position: relative;
+  width: clamp(21px, 2.8vw, 31px);
+  height: clamp(21px, 2.8vw, 31px);
+  border-radius: 9px 9px 11px 11px;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.7), inset 0 2px 3px rgba(255, 255, 255, 0.4);
+  font-size: clamp(11px, 1.45vw, 17px);
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  animation: tokenJump 0.28s var(--ease-bounce);
+}
+.token .tok-icon {
+  filter: drop-shadow(0 1px 1px rgba(0,0,0,0.45));
+}
+.token.is-turn {
+  z-index: 15;
+  transform: scale(1.22) translateY(-3px);
+  border-color: #fff08a;
+  box-shadow:
+    0 0 0 3px rgba(255, 213, 79, 0.95),
+    0 0 18px 4px rgba(255, 193, 7, 0.85),
+    0 6px 14px rgba(0, 0, 0, 0.75);
+  animation: activePawnPulse 1s ease-in-out infinite;
+}
+.token.is-turn::before {
+  content: '▼';
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 11px;
+  line-height: 1;
+  color: #ffeb3b;
+  text-shadow: 0 1px 3px #000, 0 0 6px #7b1b22;
+  animation: pointerBob 0.75s ease-in-out infinite alternate;
+}
+@keyframes activePawnPulse {
+  0%, 100% { transform: scale(1.18) translateY(-2px); }
+  50% { transform: scale(1.28) translateY(-5px); }
+}
+@keyframes pointerBob {
+  from { transform: translateX(-50%) translateY(0); }
+  to   { transform: translateX(-50%) translateY(-4px); }
+}
+
+/* When 3-4 tokens share one tile (like Start), shrink slightly so none block the text */
+.token-slot.crowded .token {
+  width: clamp(17px, 2.2vw, 23px);
+  height: clamp(17px, 2.2vw, 23px);
+  font-size: clamp(9.5px, 1.1vw, 13px);
+  border-width: 2px;
+}
+
+/* Active Tile Spotlight */
+.tile.active-tile {
+  box-shadow: inset 0 0 0 3px #ffca28, inset 0 0 18px rgba(255, 213, 79, 0.55);
+  z-index: 6;
+}
+
+/* Vivid, unmistakable Dock Primary button */
+.dock-primary {
+  background: linear-gradient(180deg, #ffe066 0%, #f59f00 100%) !important;
+  color: #241200 !important;
+  border: 2px solid #fff3bf !important;
+  box-shadow: 0 5px 18px rgba(245, 159, 0, 0.55) !important;
+  font-size: 1.02rem !important;
+}
+.dock-primary:disabled {
+  opacity: 0.72 !important;
+  background: linear-gradient(180deg, #bca77b, #8f7b52) !important;
+  border-color: #d6c59f !important;
+  color: #24180c !important;
+}
+
+/* Crisp Bengali Wrapping inside tiles */
+.tile-name {
+  word-break: normal;
+  overflow-wrap: break-word;
+  hyphens: none;
+  padding: 0 1px;
+}
+
+/* Player chip badge icon + location label */
+.p-pawn-pill {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  border: 1.5px solid #fff;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.35);
+  font-size: 12px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.mp-loc {
+  font-size: 0.66rem;
+  color: var(--maroon);
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body.dark-theme .mp-loc { color: #ffe08a; }
+
+/* ====== v3.1.0: TALL PORTRAIT MOBILE BOARD (Bigger City Boxes!) ====== */
+@media (max-width: 920px) {
+  /* Show all 4 players in a neat 2x2 grid — zero cut-off! */
+  .mobile-players-strip {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+    overflow: visible;
+    padding: 0 1px;
+  }
+  .mp-chip {
+    min-width: 0;
+    padding: 4px 8px;
+    border-radius: 10px;
+  }
+  .mp-top { font-size: 0.76rem; gap: 5px; }
+  .mp-row2 {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+  }
+  .mp-cash { font-size: 0.88rem; }
+  .mp-sub { font-size: 0.64rem; }
+
+  /* Make the board TALL to fill the entire portrait screen! */
+  .board-wrap {
+    aspect-ratio: auto !important;
+    height: calc(100dvh - 238px);
+    min-height: 465px;
+    max-height: 760px;
+    max-width: 100%;
+  }
+  .board {
+    grid-template-columns: 1.56fr repeat(8, 1fr) 1.56fr;
+    grid-template-rows: 1.48fr repeat(8, 1fr) 1.48fr;
+    border-width: 3.5px;
+    border-radius: 10px;
+  }
+  .tile-strip {
+    height: 18%;
+    min-height: 7px;
+  }
+  .tile-body {
+    justify-content: flex-start;
+    padding: 2px 1px 0;
+  }
+  .tile-name {
+    font-size: clamp(7.2px, 2.05vw, 10.5px);
+    line-height: 1.08;
+    font-weight: 800;
+  }
+  .tile-price {
+    display: inline-block !important;
+    font-size: clamp(6.4px, 1.7vw, 8.6px);
+    padding: 0 2.5px;
+    margin-top: 1px;
+    font-weight: 800;
+  }
+  .corner-tile .tile-name {
+    font-size: clamp(8.5px, 2.3vw, 11.5px);
+  }
+  .corner-tile .tile-body {
+    justify-content: center;
+  }
+  .tile-bg-art { opacity: 0.34; }
+  .owner-bar { height: 5px; min-height: 5px; }
+
+  /* Bigger center dice & tighter clean layout on tall portrait board */
+  .board-center {
+    padding: 10px 6px;
+    justify-content: space-evenly;
+  }
+  .center-title { font-size: clamp(1.65rem, 7.6vw, 2.6rem); }
+  .center-subtitle { font-size: 0.72rem; }
+  .die {
+    width: clamp(46px, 13vw, 62px);
+    height: clamp(46px, 13vw, 62px);
+  }
+  .pip { width: 9px; height: 9px; }
+  .emoji-bar { gap: 7px; }
+  .react-btn { width: 34px; height: 34px; font-size: 1.1rem; }
+
+  /* Pawn tokens stay sharp & big inside the larger portrait tiles */
+  .token {
+    width: 22px;
+    height: 22px;
+    font-size: 12px;
+  }
+  .token-slot.crowded .token {
+    width: 17px;
+    height: 17px;
+    font-size: 9.5px;
+  }
+  #game-screen {
+    gap: 5px;
+    padding: max(4px, env(safe-area-inset-top)) 5px calc(max(8px, env(safe-area-inset-bottom)) + 68px);
+  }
+  .top-bar { padding: 4px 8px; }
+  .top-title { font-size: 1.08rem; }
+  .icon-btn { width: 34px; height: 34px; font-size: 0.95rem; }
+}

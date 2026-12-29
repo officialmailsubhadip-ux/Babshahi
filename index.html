@@ -66,6 +66,16 @@
               <option value="4" selected>৪ জন</option>
             </select>
           </div>
+          <div class="setup-top-row">
+            <label class="field-label" for="match-timer">⏱️ খেলার মোড / সময়</label>
+            <select id="match-timer" class="select-input compact-sel">
+              <option value="0">ক্লাসিক (শেষ পর্যন্ত)</option>
+              <option value="10">দ্রুত — ১০ মিনিট</option>
+              <option value="15" selected>দ্রুত — ১৫ মিনিট</option>
+              <option value="20">দ্রুত — ২০ মিনিট</option>
+              <option value="30">দ্রুত — ৩০ মিনিট</option>
+            </select>
+          </div>
           <div id="player-setup-list" class="player-setup-list"></div>
           <button id="btn-start-local" class="btn btn-gold btn-lg shimmer-btn" type="button">🎲 নতুন খেলা শুরু করুন</button>
         </div>
@@ -73,6 +83,16 @@
         <div id="panel-online" class="setup-panel hidden">
           <label class="field-label" for="online-name">আপনার নাম</label>
           <input id="online-name" class="text-input" type="text" maxlength="16" placeholder="যেমন: রাহুল" />
+          <div class="setup-top-row">
+            <label class="field-label" for="online-timer">⏱️ সময় সীমা</label>
+            <select id="online-timer" class="select-input compact-sel">
+              <option value="0">ক্লাসিক (শেষ পর্যন্ত)</option>
+              <option value="10">দ্রুত — ১০ মিনিট</option>
+              <option value="15" selected>দ্রুত — ১৫ মিনিট</option>
+              <option value="20">দ্রুত — ২০ মিনিট</option>
+              <option value="30">দ্রুত — ৩০ মিনিট</option>
+            </select>
+          </div>
           <button id="btn-create-room" class="btn btn-maroon btn-lg shimmer-btn" type="button">🏠 নতুন রুম তৈরি করুন</button>
           <div class="or-line"><span>অথবা রুমে যোগ দিন</span></div>
           <div class="join-row">
@@ -161,8 +181,8 @@
                 <div class="demo-trophy">🏆</div>
                 <div class="demo-win-label">শেষ পর্যন্ত টিকে থাকলেই চ্যাম্পিয়ন!</div>
               </div>
-              <h3>জেল, বন্ধক ও বিজয়</h3>
-              <p>টাকা কমলে প্রপার্টি <strong>বন্ধক</strong> দিন। খেলা অটো-সেভ থাকে, তাই বন্ধ করলেও পরে চালানো যাবে!</p>
+              <h3>জেল, বন্ধক ও টাইমার মোড</h3>
+              <p>টাকা কমলে প্রপার্টি <strong>বন্ধক</strong> দিন। <strong>দ্রুত ম্যাচ (১০–৩০ মি.)</strong> মোডে সময় শেষে সবচেয়ে বেশি মোট সম্পদ থাকলেই বিজয়ী!</p>
             </div>
           </div>
         </div>
@@ -198,6 +218,7 @@
         <div class="top-left">
           <button id="btn-home" class="icon-btn" type="button" title="লবিতে ফিরুন">🏠</button>
           <span class="top-title">ব্যবসায়ী</span>
+          <span id="timer-pill" class="timer-pill hidden">⏱️ 15:00</span>
           <span id="online-badge" class="badge-pill hidden">রুম</span>
         </div>
         <div class="top-right">
