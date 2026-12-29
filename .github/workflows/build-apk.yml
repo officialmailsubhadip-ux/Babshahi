@@ -35,19 +35,23 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Prepare web assets
+      - name: Prepare web assets & app icon source
         run: |
-          mkdir -p www
+          mkdir -p www resources
           cp index.html styles.css game.js manifest.json sw.js www/
           cp -r icons www/
           cp -r assets www/
+          cp icons/icon-1024.png resources/icon.png
+          cp icons/icon-1024.png resources/splash.png
 
       - name: Initialize Capacitor Android project
         run: |
           npm init -y
           npm install @capacitor/core@^7 @capacitor/cli@^7 @capacitor/android@^7
-          npx cap init "Babshahi" "com.subhadip.babshahi" --web-dir www
+          npm install -D @capacitor/assets
+          npx cap init "ব্যবসায়ী" "com.subhadip.babshahi" --web-dir www
           npx cap add android
+          npx capacitor-assets generate --android --iconBackgroundColor '#6e161d' --splashBackgroundColor '#6e161d' || true
           npx cap sync android
 
       - name: Build Android APK
@@ -67,10 +71,10 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release delete v2.0.0 --yes || true
-          git tag -d v2.0.0 || true
-          git push origin :refs/tags/v2.0.0 || true
-          gh release create v2.0.0 Babshahi.apk \
-            --title "ব্যবসায়ী (Babshahi) v2.0.0 — Android APK" \
-            --notes "ডাউনলোড করুন **Babshahi.apk**! প্রতি শহরের আইকনিক ছবি, অ্যানিমেটেড ৬-ধাপের নিয়মাবলী, প্রিমিয়াম মোবাইল UI/UX, 3D ছক্কা ও কনফেটি অ্যানিমেশন, ২–৪ জন অফলাইন/AI বট ও অনলাইন রুম কোড মাল্টিপ্লেয়ার।" \
+          gh release delete v3.0.0 --yes || true
+          git tag -d v3.0.0 || true
+          git push origin :refs/tags/v3.0.0 || true
+          gh release create v3.0.0 Babshahi.apk \
+            --title "ব্যবসায়ী (Babshahi) v3.0.0 — Android APK" \
+            --notes "ডাউনলোড করুন **Babshahi.apk**! নতুন v3.0-এ থাকছে: নিলাম (Auction), শহর ও টাকা ট্রেড, অটো-সেভ ও রিজিউম, লাইভ ইমোজি রিঅ্যাকশন, বাংলা ভয়েস অ্যানাউন্সার, ডার্ক/রয়্যাল নাইট থিম, সব ৩৬ ঘরের আইকনিক SVG আর্ট, অনলাইন রুমে AI বট ও ধাপে ধাপে টোকেন হাঁটা, ম্যাচ স্ট্যাটস, লিডারবোর্ড ও আসল Android লঞ্চার আইকন!" \
             --latest
