@@ -1009,7 +1009,7 @@ html, body {
 .modal-actions { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
 
 /* Postcard Deed Art */
-.deed-card { padding: 0 0 18px; overflow: hidden; }
+.deed-card { padding: 0 0 18px; overflow-y: auto; overflow-x: hidden; }
 .deed-art-wrap { position: relative; width: 100%; height: 156px; overflow: hidden; }
 .deed-art { width: 100%; height: 100%; object-fit: cover; display: block; }
 .deed-ribbon {
@@ -1275,6 +1275,7 @@ html, body {
 .auc-leader { font-size: 0.84rem; color: var(--green); font-weight: 700; }
 .auc-turn-line { margin: 10px 0 8px; font-weight: 800; color: var(--ink); font-size: 0.94rem; }
 .auc-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.auc-btns.single-bid { grid-template-columns: 1fr; }
 
 .trade-cols {
   display: grid;
@@ -2263,4 +2264,33 @@ body.dark-theme .mission-content { background: #1d3324; border-color: #4caf50; c
   right: auto;
   left: 1px;
   bottom: 1px;
+}
+
+/* ====== Club Auction Context & Voluntary Sell ====== */
+.auc-context {
+  background: #fdeceb;
+  border: 1.5px solid #d97b73;
+  border-radius: 10px;
+  padding: 7px 10px;
+  margin-bottom: 8px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #7c181d;
+  line-height: 1.38;
+  text-align: left;
+}
+.auc-context.voluntary {
+  background: #fff3c4;
+  border-color: #d9a026;
+  color: #5b3300;
+}
+body.dark-theme .auc-context {
+  background: #3d181c;
+  border-color: #a94442;
+  color: #ffd0cd;
+}
+body.dark-theme .auc-context.voluntary {
+  background: #3a2b18;
+  border-color: #c8962e;
+  color: #ffe39b;
 }

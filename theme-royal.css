@@ -788,15 +788,15 @@ body {
   opacity: 0.85 !important;
 }
 
-/* Position toast cleanly just below top bar so it never blocks modals or board center */
+/* Position toast neatly at the very top so modals & board center stay unobstructed */
 .toast {
-  top: 48px !important;
+  top: 6px !important;
   bottom: auto !important;
   background: rgba(54, 10, 14, 0.95) !important;
   border: 1.6px solid #e4b554 !important;
   color: #ffe8a6 !important;
-  font-size: 0.78rem !important;
-  padding: 5px 12px !important;
+  font-size: 0.72rem !important;
+  padding: 4px 11px !important;
   pointer-events: none !important;
 }
 
@@ -882,6 +882,12 @@ body {
     line-height: 1.0 !important;
     padding-top: 1px !important;
   }
+  .deed-art-wrap { height: 108px !important; }
+  .deed-card { padding-bottom: 12px !important; }
+  .buy-question { margin: 8px 14px 4px !important; font-size: 0.96rem !important; }
+  .deed-details { padding: 7px 10px !important; font-size: 0.84rem !important; line-height: 1.45 !important; }
+  .deed-card .rent-table td,
+  .deed-card .rent-table th { padding: 2.5px 6px !important; }
 }
 
 /* Keep desktop looking great too */

@@ -475,6 +475,7 @@
           <button id="btn-buy-yes" class="btn btn-gold shimmer-btn" type="button">কিনে নিন</button>
           <button id="btn-buy-no" class="btn btn-outline" type="button">বাদ দিন (নিলাম)</button>
         </div>
+        <button id="btn-buy-sell" class="btn btn-danger-soft btn-sm hidden" style="width:calc(100% - 32px);margin:8px 16px 0" type="button">🔨 নিলামে বিক্রি করে টাকা তুলুন</button>
       </div>
     </div>
 
@@ -483,12 +484,14 @@
       <div class="modal-card deed-card">
         <div class="deed-art-wrap">
           <img id="auc-art" class="deed-art" src="./assets/cities/kolkata.svg" alt="" />
-          <div id="auc-ribbon" class="deed-ribbon">
-            <div class="deed-header">🔨 নিলাম: <span id="auc-tile-name"></span></div>
+          <div class="auc-header-label" id="auc-kind-badge" style="display:none"></div>
+          <div class="deed-ribbon" id="auc-ribbon">
+            <div class="deed-header">🔨 <span id="auc-tile-name"></span></div>
             <div id="auc-tile-state" class="deed-state"></div>
           </div>
         </div>
         <div class="auc-body">
+          <div id="auc-context" class="auc-context hidden"></div>
           <div class="auc-price-box">
             <span class="auc-label">বর্তমান সর্বোচ্চ দর</span>
             <strong id="auc-bid-val">₹0</strong>
@@ -659,6 +662,7 @@
           <button id="btn-lottery-play" class="btn btn-gold shimmer-btn" type="button">🎰 ₹500 বাজি ধরুন</button>
           <button id="btn-lottery-skip" class="btn btn-outline" type="button">না, বাদ দিন</button>
         </div>
+        <button id="btn-lottery-sell" class="btn btn-danger-soft btn-sm hidden" style="width:100%;margin-top:8px" type="button">🔨 নিলামে বিক্রি করে টাকা তুলুন</button>
       </div>
     </div>
 
@@ -689,9 +693,23 @@
         <p id="gift-desc" class="modal-sub"></p>
         <div class="gift-note">শহর: ৫০% বাড়ি খরচ (গ্রুপ ছাড়া সর্বোচ্চ ২ বাড়ি) · রেল/বিমানবন্দর/বিদ্যুৎ/জল: দামের ২০% (সর্বোচ্চ ২ স্তর: ১.৫× ও ২× ভাড়া)।</div>
         <div id="gift-list" class="props-list"></div>
-        <div class="modal-actions">
+        <div class="modal-actions" style="flex-direction:column;gap:6px">
+          <button id="btn-gift-sell" class="btn btn-danger-soft btn-sm hidden" style="width:100%" type="button">🔨 নিলামে বিক্রি করে টাকা তুলুন</button>
           <button id="btn-gift-skip" class="btn btn-outline" style="width:100%" type="button">এখন না</button>
         </div>
+      </div>
+    </div>
+
+    <!-- স্বেচ্ছা নিলাম পিকার (নিলামে বিক্রি করে টাকা তুলুন) -->
+    <div id="sell-picker-modal" class="modal sheet-modal hidden" role="dialog" aria-modal="true" aria-label="নিলামে বিক্রি করুন">
+      <div class="modal-card props-card sheet-card">
+        <div class="sheet-handle"></div>
+        <div class="modal-head-row">
+          <h2>🔨 নিলামে বিক্রি করে টাকা তুলুন</h2>
+          <button id="btn-close-sell-picker" class="icon-btn" type="button">✕</button>
+        </div>
+        <p id="sell-picker-desc" class="modal-sub">কোন প্রপার্টিটি নিলামে তুলবেন বেছে নিন। কেউ দর না দিলে ক্লাব ৪০% দামে কিনে নেবে।</p>
+        <div id="sell-picker-list" class="props-list"></div>
       </div>
     </div>
 
