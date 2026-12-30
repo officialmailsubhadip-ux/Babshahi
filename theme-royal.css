@@ -66,79 +66,81 @@ body {
   display: none;
 }
 
-/* ====== Discreet Slim Utility Top Bar ====== */
+/* ====== Discreet Utility Top Bar (>=40px Touch Targets + Menu Button) ====== */
 .royal-top-bar {
-  background: rgba(42, 7, 10, 0.78) !important;
+  background: rgba(42, 7, 10, 0.84) !important;
   border: none !important;
-  border-bottom: 1px solid rgba(228, 181, 84, 0.3) !important;
+  border-bottom: 1px solid rgba(228, 181, 84, 0.34) !important;
   border-radius: 0 !important;
   box-shadow: none !important;
-  padding: 4px 6px !important;
-  min-height: 32px;
+  padding: 2px 6px !important;
+  min-height: 44px;
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
-  gap: 4px !important;
-  overflow: hidden !important;
+  gap: 6px !important;
+  overflow: visible !important;
+  position: relative;
+  z-index: 40;
   flex-shrink: 0;
 }
 .royal-top-bar .top-left,
 .royal-top-bar .top-right {
   display: flex !important;
   align-items: center !important;
-  gap: 3px !important;
+  gap: 6px !important;
   min-width: 0;
   flex-wrap: nowrap !important;
 }
 .royal-top-bar .top-title {
   color: #f6d88b !important;
-  font-size: 0.88rem !important;
+  font-size: 0.96rem !important;
   letter-spacing: 0.3px;
   white-space: nowrap;
 }
-.royal-top-bar .icon-btn {
-  width: auto !important;
-  min-width: 24px !important;
-  height: 24px !important;
-  padding: 0 5px !important;
-  border-radius: 7px !important;
-  background: rgba(255, 232, 168, 0.12) !important;
-  border: 1px solid rgba(228, 181, 84, 0.42) !important;
-  color: #f9e1a3 !important;
-  font-size: 0.62rem !important;
-  font-weight: 700 !important;
+.royal-top-bar .icon-btn,
+.royal-top-bar .top-target-btn {
+  min-width: 40px !important;
+  min-height: 40px !important;
+  height: 40px !important;
+  padding: 0 10px !important;
+  border-radius: 10px !important;
+  background: rgba(255, 232, 168, 0.14) !important;
+  border: 1.5px solid rgba(228, 181, 84, 0.5) !important;
+  color: #fae3a4 !important;
+  font-size: 0.86rem !important;
+  font-weight: 800 !important;
   white-space: nowrap;
 }
-.royal-chip-btn {
-  min-height: 24px !important;
-  height: 24px !important;
-  padding: 0 6px !important;
-  border-radius: 999px !important;
-  background: rgba(255, 232, 168, 0.14) !important;
-  border: 1px solid rgba(228, 181, 84, 0.5) !important;
-  color: #fbe3a4 !important;
-  font-size: 0.62rem !important;
-  white-space: nowrap;
+.royal-top-bar .icon-btn#btn-home {
+  width: 40px !important;
+  padding: 0 !important;
+  font-size: 1.45rem !important;
+  line-height: 1 !important;
+}
+.royal-top-bar .icon-btn#btn-top-menu {
+  width: 40px !important;
+  padding: 0 !important;
+  font-size: 1.18rem !important;
 }
 .round-pill {
-  background: rgba(228, 181, 84, 0.18) !important;
-  color: #ffe39b !important;
-  border: 1px solid rgba(228, 181, 84, 0.55) !important;
-  font-size: 0.59rem !important;
-  padding: 1px 6px !important;
+  background: rgba(228, 181, 84, 0.2) !important;
+  color: #ffe6a1 !important;
+  border: 1px solid rgba(228, 181, 84, 0.6) !important;
+  font-size: 0.68rem !important;
+  padding: 2px 7px !important;
   white-space: nowrap;
 }
 .timer-pill {
-  font-size: 0.59rem !important;
-  padding: 1px 6px !important;
+  font-size: 0.68rem !important;
+  padding: 2px 7px !important;
   background: #3d1216 !important;
-  color: #ffe39b !important;
+  color: #ffe6a1 !important;
   border: 1px solid #e4b554 !important;
   white-space: nowrap;
 }
 @media (max-width: 520px) {
   .royal-top-bar .top-title { display: none !important; }
-  .royal-top-bar .icon-btn#btn-home { font-size: 0.95rem !important; line-height: 1; padding: 0 6px !important; }
 }
 
 /* ====== 4 Jewel-Tone Player Cards (1 Horizontal Row!) ====== */
@@ -292,11 +294,30 @@ body {
   flex-shrink: 0;
   border: none !important;
   z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5px;
+  overflow: hidden;
 }
-.tile.side-bottom .tile-strip { width: 100%; height: 9px; border-bottom: 1px solid rgba(74,37,21,0.45) !important; }
-.tile.side-top    .tile-strip { width: 100%; height: 9px; border-top: 1px solid rgba(74,37,21,0.45) !important; }
-.tile.side-left   .tile-strip { width: 8px;  height: 100%; border-left: 1px solid rgba(74,37,21,0.45) !important; flex-direction: column; }
-.tile.side-right  .tile-strip { width: 8px;  height: 100%; border-right: 1px solid rgba(74,37,21,0.45) !important; flex-direction: column; }
+.tile.side-bottom .tile-strip { width: 100%; height: 6px; border-bottom: 1px solid rgba(74,37,21,0.45) !important; }
+.tile.side-top    .tile-strip { width: 100%; height: 6px; border-top: 1px solid rgba(74,37,21,0.45) !important; }
+.tile.side-left   .tile-strip { width: 5px;  height: 100%; border-left: 1px solid rgba(74,37,21,0.45) !important; flex-direction: column; }
+.tile.side-right  .tile-strip { width: 5px;  height: 100%; border-right: 1px solid rgba(74,37,21,0.45) !important; flex-direction: column; }
+
+.tile.side-bottom .tile-strip.has-houses,
+.tile.side-top .tile-strip.has-houses {
+  height: 10px !important;
+}
+.tile.side-left .tile-strip.has-houses,
+.tile.side-right .tile-strip.has-houses {
+  width: 10px !important;
+}
+.tile .house-pip {
+  font-size: 7px !important;
+  line-height: 1 !important;
+  display: block;
+}
 
 .tile-inner {
   flex: 1;
@@ -307,146 +328,189 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 1px 0.5px 2px;
+  justify-content: flex-start;
+  padding: 1px 0.5px 1px;
   gap: 1px;
   position: relative;
   z-index: 1;
+  overflow: hidden;
 }
 .tile-svg-icon {
-  width: 82%;
-  height: 56%;
-  max-width: 34px;
-  max-height: 30px;
+  width: 68%;
+  height: 36%;
+  max-width: 24px;
+  max-height: 20px;
   object-fit: contain;
   display: block;
   flex-shrink: 0;
+  margin-top: auto;
+  margin-bottom: 1px;
 }
 .corner-tile .tile-inner {
   justify-content: flex-start;
-  padding: 5px 1px 10px;
-  gap: 2px;
+  padding: 2px 1px 1px;
+  gap: 1px;
 }
 .corner-tile .tile-svg-icon {
-  width: 78%;
-  height: 58%;
-  max-width: 44px;
-  max-height: 40px;
+  width: 58%;
+  height: 34%;
+  max-width: 28px;
+  max-height: 24px;
+  margin-top: 1px;
+  margin-bottom: auto;
 }
-.tile .tile-name {
-  font-size: 6.7px !important;
-  font-weight: 800 !important;
-  line-height: 1.24 !important;
-  color: var(--sepia-ink) !important;
-  text-shadow: none !important;
-  text-align: center;
-  max-width: 100%;
-  overflow: visible !important;
-  white-space: nowrap;
-  padding: 0 0.5px 1px !important;
-  letter-spacing: -0.1px;
-}
-.tile .tile-name.tile-long {
-  font-size: 5.5px !important;
-  letter-spacing: -0.22px;
-}
+
+/* >=10px bold high-contrast Bengali tile names, max 2 lines everywhere */
+.tile .tile-name,
+.tile .tile-name.tile-long,
 .tile .tile-name.tile-multi {
-  font-size: 5.5px !important;
-  line-height: 1.15 !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  line-height: 1.04 !important;
+  color: #140802 !important;
+  text-shadow: 0 0.5px 0 rgba(255, 255, 255, 0.72) !important;
+  text-align: center;
+  width: 100%;
+  max-width: 100%;
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical !important;
+  -webkit-line-clamp: 2 !important;
+  overflow: hidden !important;
+  overflow-wrap: break-word !important;
+  word-break: break-word !important;
   white-space: normal !important;
-  word-break: normal !important;
+  padding: 2px 0 0.5px !important;
+  letter-spacing: -0.38px;
+  flex-shrink: 0;
 }
 .corner-tile .tile-name,
 .corner-tile .tile-name.tile-multi {
-  font-size: 8.4px !important;
-  line-height: 1.18 !important;
-  color: #3a180d !important;
-  white-space: nowrap !important;
+  font-size: 10.5px !important;
+  line-height: 1.08 !important;
+  color: #240c04 !important;
+  -webkit-line-clamp: 2 !important;
 }
 #tile-0 .tile-inner {
-  flex-direction: column-reverse;
-  justify-content: flex-end;
-  padding: 3px 1px 12px;
-  gap: 0;
+  flex-direction: column !important;
+  justify-content: flex-start !important;
+  padding: 2px 1px 2px !important;
+  gap: 0 !important;
 }
 #tile-0 .tile-svg-icon {
-  height: 46%;
-  max-height: 30px;
+  height: 30% !important;
+  max-height: 18px !important;
+  margin-top: 1px !important;
+  margin-bottom: auto !important;
 }
 .tile-price, .tile-state, .tile-bg-art { display: none !important; }
 
 /* Subtle crisp ownership marks without cluttering parchment */
 .tile.owned-tile {
-  box-shadow: inset 0 0 0 2px var(--owner-color, #7b1b22) !important;
+  box-shadow: inset 0 0 0 1.8px var(--owner-color, #7b1b22) !important;
 }
 .tile.owned-tile .owner-tint {
   opacity: 0.14 !important;
 }
 .owner-badge {
-  width: 12px !important;
-  height: 12px !important;
-  top: 2px !important;
-  left: 2px !important;
-  border: 1.2px solid #fff !important;
+  width: 11px !important;
+  height: 11px !important;
+  top: 1px !important;
+  left: 1px !important;
+  border: 1px solid #fff !important;
   overflow: hidden;
   z-index: 4 !important;
 }
-.tile.side-bottom .owner-badge { top: 10px !important; left: 2px !important; }
-.tile.side-bottom:not(:has(.tile-strip)) .owner-badge { top: 2px !important; left: 2px !important; }
-.tile.side-top .owner-badge    { top: 2px !important; left: 2px !important; }
-.tile.side-left .owner-badge   { top: 2px !important; left: 2px !important; }
-.tile.side-right .owner-badge  { top: 2px !important; right: 2px !important; left: auto !important; }
-.owner-badge img { width: 9px; height: 9px; display: block; }
+.tile.side-bottom .owner-badge { top: auto !important; bottom: 1px !important; left: 1px !important; }
+.tile.side-top .owner-badge    { top: auto !important; bottom: 7px !important; left: 1px !important; }
+.tile.side-top.has-houses .owner-badge { bottom: 11px !important; }
+.tile.side-left .owner-badge   { top: auto !important; bottom: 1px !important; left: 1px !important; }
+.tile.side-right .owner-badge  { top: auto !important; bottom: 1px !important; right: 1px !important; left: auto !important; }
+.owner-badge img { width: 8px; height: 8px; display: block; }
 .tile .owner-bar { display: none !important; }
 
-/* Tokens on board: crisp vector pawns matching player cards! */
-.token-slot {
-  inset: auto 0 2px 0 !important;
-  top: auto !important;
-  gap: 1px !important;
-  z-index: 6 !important;
-}
-.corner-tile .token-slot {
-  bottom: 2px !important;
-  display: flex !important;
-  flex-wrap: wrap !important;
-  justify-content: center !important;
-  align-items: center !important;
-  padding: 0 2px;
-}
+/* Tokens on board: compact 2x2 grid anchored at bottom so tile names stay ALWAYS visible! */
+.token-slot,
+.token-slot.crowded,
+.corner-tile .token-slot,
 .corner-tile .token-slot.crowded {
+  position: absolute !important;
+  inset: auto 0 1px 0 !important;
+  top: auto !important;
+  bottom: 1px !important;
   display: grid !important;
-  grid-template-columns: repeat(2, 15px) !important;
+  grid-template-columns: repeat(2, 10px) !important;
+  grid-auto-rows: 10px !important;
   justify-content: center !important;
+  align-content: end !important;
   justify-items: center !important;
-  gap: 1px 3px !important;
+  align-items: center !important;
+  gap: 1px !important;
+  padding: 0 !important;
+  z-index: 6 !important;
+  pointer-events: none !important;
+}
+.tile.side-top .token-slot,
+.tile.side-top .token-slot.crowded {
+  bottom: 7px !important;
+}
+.tile.side-top.has-houses .token-slot,
+.tile.side-top.has-houses .token-slot.crowded {
+  bottom: 11px !important;
+}
+.tile.side-left .token-slot,
+.tile.side-left .token-slot.crowded {
+  right: 6px !important;
+}
+.tile.side-left.has-houses .token-slot,
+.tile.side-left.has-houses .token-slot.crowded {
+  right: 11px !important;
+}
+.tile.side-right .token-slot,
+.tile.side-right .token-slot.crowded {
+  left: 6px !important;
+}
+.tile.side-right.has-houses .token-slot,
+.tile.side-right.has-houses .token-slot.crowded {
+  left: 11px !important;
+}
+.corner-tile .token-slot,
+.corner-tile .token-slot.crowded {
+  grid-template-columns: repeat(2, 12px) !important;
+  grid-auto-rows: 12px !important;
+  gap: 1px 2px !important;
   bottom: 2px !important;
 }
+.token,
+.token-slot.crowded .token,
 .corner-tile .token-slot.crowded .token {
-  width: 14px !important;
-  height: 14px !important;
-}
-.corner-tile .token-slot.crowded .token.is-turn {
-  width: 16px !important;
-  height: 16px !important;
-}
-.token {
-  width: 17px !important;
-  height: 17px !important;
+  width: 10px !important;
+  height: 10px !important;
   border-radius: 50% !important;
-  border: 1.6px solid #fff !important;
+  border: 1.2px solid #fff !important;
   background: #fff !important;
-  padding: 1px;
+  padding: 0.5px !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.55) !important;
+  animation: none !important;
+}
+.corner-tile .token,
+.corner-tile .token-slot.crowded .token {
+  width: 12px !important;
+  height: 12px !important;
 }
 .token img { width: 100%; height: 100%; display: block; }
-.token.is-turn {
-  width: 21px !important;
-  height: 21px !important;
+.token.is-turn,
+.token-slot.crowded .token.is-turn,
+.corner-tile .token-slot.crowded .token.is-turn {
+  width: 11.5px !important;
+  height: 11.5px !important;
   border-color: #ffe28a !important;
+  transform: none !important;
+  box-shadow: 0 0 0 1.4px rgba(255, 213, 79, 0.95), 0 1px 4px rgba(0, 0, 0, 0.65) !important;
+  animation: none !important;
+  z-index: 8 !important;
 }
 .token.is-turn::before {
-  top: -10px !important;
-  font-size: 8px !important;
+  display: none !important;
 }
 
 /* ====== Deep Burgundy Ornate Board Center ====== */
@@ -724,18 +788,19 @@ body {
   opacity: 0.85 !important;
 }
 
-/* Position toast cleanly just under top frieze so player cards stay visible */
+/* Position toast cleanly just below top bar so it never blocks modals or board center */
 .toast {
-  top: 170px !important;
+  top: 48px !important;
   bottom: auto !important;
   background: rgba(54, 10, 14, 0.95) !important;
   border: 1.6px solid #e4b554 !important;
   color: #ffe8a6 !important;
-  font-size: 0.82rem !important;
-  padding: 7px 14px !important;
+  font-size: 0.78rem !important;
+  padding: 5px 12px !important;
+  pointer-events: none !important;
 }
 
-/* ====== Mobile 390×844 Exact Proportions (Board fills gap seamlessly!) ====== */
+/* ====== Mobile Exact Proportions (360×640 & 412×915 Safe!) ====== */
 @media (max-width: 920px) {
   .royal-frieze-bottom { display: block; bottom: 72px; }
   .royal-dock { height: 72px !important; }
@@ -744,7 +809,7 @@ body {
     flex-direction: column !important;
     height: 100vh !important;
     height: 100dvh !important;
-    padding: 0 0 92px !important;
+    padding: 0 0 88px !important;
     gap: 0 !important;
     overflow: hidden !important;
   }
@@ -754,13 +819,13 @@ body {
     display: flex !important;
     flex-direction: column !important;
     justify-content: center !important;
-    padding: 8px 6px 8px !important;
+    padding: 4px 2px 4px !important;
   }
   .board-wrap {
     flex: 1 1 auto !important;
     height: 100% !important;
     min-height: 0 !important;
-    max-height: 620px !important;
+    max-height: 660px !important;
     aspect-ratio: auto !important;
     width: 100% !important;
     max-width: 440px !important;
@@ -768,11 +833,54 @@ body {
   }
   .board {
     height: 100% !important;
-    grid-template-columns: 1.56fr repeat(8, 1fr) 1.56fr !important;
+    border-width: 2.5px !important;
+    grid-template-columns: 1.2fr repeat(8, 1fr) 1.2fr !important;
     grid-template-rows: 1.38fr repeat(8, 1fr) 1.38fr !important;
   }
   .mobile-jail-bar {
     bottom: 96px !important;
+  }
+}
+
+/* Compact vertical rhythm on short phones like 360×640 */
+@media (max-width: 920px) and (max-height: 700px) {
+  .royal-top-bar { min-height: 42px; padding: 1px 5px !important; }
+  .royal-frieze { height: 4px; }
+  .royal-frieze-bottom { bottom: 58px; }
+  .royal-dock { height: 58px !important; padding: 4px 8px max(4px, env(safe-area-inset-bottom)) !important; }
+  .royal-roll-btn { height: 60px !important; margin-top: -10px !important; flex: 0 0 116px !important; }
+  .royal-roll-btn .roll-btn-svg { width: 26px; height: 24px; }
+  .royal-roll-btn span { font-size: 0.88rem !important; }
+  #game-screen.active { padding: 0 0 64px !important; }
+  .royal-player-row { padding: 8px 6px 8px !important; gap: 5px !important; }
+  .r-pcard { min-height: 68px; padding: 3px 2px 10px; border-radius: 10px; gap: 0.5px; }
+  .r-medallion { width: 26px; height: 26px; border-width: 1.6px; margin-bottom: 1px; }
+  .r-medallion img { width: 18px; height: 18px; }
+  .r-crown-top { width: 20px; height: 12px; top: -10px; }
+  .r-crown-corner { width: 15px; height: 15px; top: -5px; right: -4px; }
+  .r-crown-corner img { width: 9px; height: 6px; }
+  .r-pname { font-size: 0.64rem; line-height: 1.1; }
+  .r-pcash { font-size: 0.66rem; line-height: 1.05; }
+  .r-turn-pill { font-size: 0.49rem; padding: 1px 6px; bottom: -7px; }
+  .crest-top-svg { width: 116px; height: 14px; }
+  .board-center { padding: 5px 4px !important; gap: 2px !important; }
+  .board-center .center-title { font-size: 1.62rem !important; }
+  .board-center .center-subtitle { font-size: 0.56rem !important; }
+  .feature-card { width: 118px; padding: 4px 4px 5px; }
+  .fc-header { font-size: 0.76rem; padding: 2px 5px; margin-bottom: 3px; }
+  .fc-art-frame { height: 52px; margin-bottom: 3px; }
+  .fc-price { font-size: 0.76rem; }
+  .fc-rent { font-size: 0.62rem; }
+  .die-3d { width: 36px !important; height: 36px !important; padding: 4px !important; }
+  .die-3d .pip { width: 5.5px !important; height: 5.5px !important; }
+  .smiley-fab { width: 28px; height: 28px; right: 6px; bottom: 6px; }
+  .board .tile-svg-icon { height: 28%; max-height: 14px; }
+  .corner-tile .tile-svg-icon { height: 22%; max-height: 13px; }
+  #tile-0 .tile-svg-icon { display: none !important; }
+  .tile.side-bottom.has-houses .tile-name,
+  .tile.side-top.has-houses .tile-name {
+    line-height: 1.0 !important;
+    padding-top: 1px !important;
   }
 }
 

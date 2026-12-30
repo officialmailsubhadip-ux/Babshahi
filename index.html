@@ -68,28 +68,35 @@
             </select>
           </div>
           <div class="setup-top-row">
-            <label class="field-label" for="match-timer">⏱️ খেলার মোড / সময়</label>
-            <select id="match-timer" class="select-input compact-sel">
-              <option value="0">ক্লাসিক (শেষ পর্যন্ত)</option>
-              <option value="10">দ্রুত — ১০ মিনিট</option>
-              <option value="15" selected>দ্রুত — ১৫ মিনিট</option>
-              <option value="20">দ্রুত — ২০ মিনিট</option>
-              <option value="30">দ্রুত — ৩০ মিনিট</option>
+            <label class="field-label" for="game-mode">⏱️ খেলার মোড</label>
+            <select id="game-mode" class="select-input compact-sel">
+              <option value="classic">ক্লাসিক</option>
+              <option value="15m" selected>১৫ মিনিট</option>
+              <option value="20r">২০ রাউন্ড</option>
             </select>
           </div>
-          <div class="feature-toggles" id="local-features">
-            <div class="ft-title">⚙️ নতুন নিয়ম ও ফিচার (চালু / বন্ধ)</div>
+          <div class="preset-block">
+            <div class="ft-title">⚙️ নিয়মের প্রিসেট</div>
+            <div class="preset-group" id="local-presets" role="radiogroup" aria-label="নিয়মের প্রিসেট">
+              <button type="button" class="preset-btn" data-prefix="local" data-preset="classic" aria-pressed="false">ক্লাসিক</button>
+              <button type="button" class="preset-btn active" data-prefix="local" data-preset="masti" aria-pressed="true">মস্তি</button>
+              <button type="button" class="preset-btn" data-prefix="local" data-preset="custom" aria-pressed="false">কাস্টম</button>
+            </div>
+            <div class="preset-hint" id="local-preset-hint">টিম মোড ছাড়া সব নতুন নিয়ম চালু।</div>
+          </div>
+          <div class="feature-toggles hidden" id="local-features">
+            <div class="ft-title">⚙️ কাস্টম নিয়ম (চালু / বন্ধ)</div>
             <label class="ft-item"><input type="checkbox" id="ft-local-pujo" checked /> <span>🪔 পুজো অফার (প্রতি ৫ রাউন্ডে ২× ভাড়া)</span></label>
             <label class="ft-item"><input type="checkbox" id="ft-local-bandh" checked /> <span>🚫 বন্ধ (প্রতি ৭ রাউন্ডে ১ রাজ্যে ভাড়া বন্ধ)</span></label>
             <label class="ft-item"><input type="checkbox" id="ft-local-jailfreeze" checked /> <span>⛓️ জেলে ভাড়া বন্ধ</span></label>
             <label class="ft-item"><input type="checkbox" id="ft-local-jamai" checked /> <span>🎉 জামাই আদর (নিজের শহরে +₹500)</span></label>
+            <label class="ft-item"><input type="checkbox" id="ft-local-gift" checked /> <span>🎁 কেনার উপহার ও ঘরে ফেরা (৫০% খরচে +১ আপগ্রেড)</span></label>
             <label class="ft-item"><input type="checkbox" id="ft-local-powercards" checked /> <span>⚡ পাওয়ার কার্ড (প্রত্যেকের ২টি)</span></label>
             <label class="ft-item"><input type="checkbox" id="ft-local-daradari" checked /> <span>🤝 দরাদরি (ভাড়ায় ছক্কা ডুয়েল)</span></label>
             <label class="ft-item"><input type="checkbox" id="ft-local-clublottery" checked /> <span>🎰 ক্লাব লটারি (₹500 বাজি → ₹2,500)</span></label>
             <label class="ft-item"><input type="checkbox" id="ft-local-loan" checked /> <span>🏦 মহাজন ঋণ (₹3,000, সুদ ₹300)</span></label>
             <label class="ft-item"><input type="checkbox" id="ft-local-mission" checked /> <span>🎯 গোপন মিশন (পুরস্কার ₹3,000)</span></label>
             <label class="ft-item"><input type="checkbox" id="ft-local-team" /> <span>🛡️ টিম মোড (২ বনাম ২ — কম থাকলে বট জুড়বে)</span></label>
-            <label class="ft-item"><input type="checkbox" id="ft-local-quick" /> <span>⚡ দ্রুত ম্যাচ (২০ রাউন্ডে শেষ)</span></label>
           </div>
           <div id="player-setup-list" class="player-setup-list"></div>
           <button id="btn-start-local" class="btn btn-gold btn-lg shimmer-btn" type="button">🎲 নতুন খেলা শুরু করুন</button>
@@ -99,28 +106,35 @@
           <label class="field-label" for="online-name">আপনার নাম</label>
           <input id="online-name" class="text-input" type="text" maxlength="16" placeholder="যেমন: রাহুল" />
           <div class="setup-top-row">
-            <label class="field-label" for="online-timer">⏱️ সময় সীমা</label>
-            <select id="online-timer" class="select-input compact-sel">
-              <option value="0">ক্লাসিক (শেষ পর্যন্ত)</option>
-              <option value="10">দ্রুত — ১০ মিনিট</option>
-              <option value="15" selected>দ্রুত — ১৫ মিনিট</option>
-              <option value="20">দ্রুত — ২০ মিনিট</option>
-              <option value="30">দ্রুত — ৩০ মিনিট</option>
+            <label class="field-label" for="online-game-mode">⏱️ খেলার মোড</label>
+            <select id="online-game-mode" class="select-input compact-sel">
+              <option value="classic">ক্লাসিক</option>
+              <option value="15m" selected>১৫ মিনিট</option>
+              <option value="20r">২০ রাউন্ড</option>
             </select>
           </div>
-          <div class="feature-toggles" id="online-features">
-            <div class="ft-title">⚙️ নতুন নিয়ম ও ফিচার (চালু / বন্ধ)</div>
+          <div class="preset-block">
+            <div class="ft-title">⚙️ নিয়মের প্রিসেট</div>
+            <div class="preset-group" id="online-presets" role="radiogroup" aria-label="অনলাইন নিয়মের প্রিসেট">
+              <button type="button" class="preset-btn" data-prefix="online" data-preset="classic" aria-pressed="false">ক্লাসিক</button>
+              <button type="button" class="preset-btn active" data-prefix="online" data-preset="masti" aria-pressed="true">মস্তি</button>
+              <button type="button" class="preset-btn" data-prefix="online" data-preset="custom" aria-pressed="false">কাস্টম</button>
+            </div>
+            <div class="preset-hint" id="online-preset-hint">টিম মোড ছাড়া সব নতুন নিয়ম চালু।</div>
+          </div>
+          <div class="feature-toggles hidden" id="online-features">
+            <div class="ft-title">⚙️ কাস্টম নিয়ম (চালু / বন্ধ)</div>
             <label class="ft-item"><input type="checkbox" id="ft-online-pujo" checked /> <span>🪔 পুজো অফার (প্রতি ৫ রাউন্ডে ২× ভাড়া)</span></label>
             <label class="ft-item"><input type="checkbox" id="ft-online-bandh" checked /> <span>🚫 বন্ধ (প্রতি ৭ রাউন্ডে ১ রাজ্যে ভাড়া বন্ধ)</span></label>
             <label class="ft-item"><input type="checkbox" id="ft-online-jailfreeze" checked /> <span>⛓️ জেলে ভাড়া বন্ধ</span></label>
             <label class="ft-item"><input type="checkbox" id="ft-online-jamai" checked /> <span>🎉 জামাই আদর (নিজের শহরে +₹500)</span></label>
+            <label class="ft-item"><input type="checkbox" id="ft-online-gift" checked /> <span>🎁 কেনার উপহার ও ঘরে ফেরা (৫০% খরচে +১ আপগ্রেড)</span></label>
             <label class="ft-item"><input type="checkbox" id="ft-online-powercards" checked /> <span>⚡ পাওয়ার কার্ড (প্রত্যেকের ২টি)</span></label>
             <label class="ft-item"><input type="checkbox" id="ft-online-daradari" checked /> <span>🤝 দরাদরি (ভাড়ায় ছক্কা ডুয়েল)</span></label>
             <label class="ft-item"><input type="checkbox" id="ft-online-clublottery" checked /> <span>🎰 ক্লাব লটারি (₹500 বাজি → ₹2,500)</span></label>
             <label class="ft-item"><input type="checkbox" id="ft-online-loan" checked /> <span>🏦 মহাজন ঋণ (₹3,000, সুদ ₹300)</span></label>
             <label class="ft-item"><input type="checkbox" id="ft-online-mission" checked /> <span>🎯 গোপন মিশন (পুরস্কার ₹3,000)</span></label>
             <label class="ft-item"><input type="checkbox" id="ft-online-team" /> <span>🛡️ টিম মোড (২ বনাম ২ — কম থাকলে বট জুড়বে)</span></label>
-            <label class="ft-item"><input type="checkbox" id="ft-online-quick" /> <span>⚡ দ্রুত ম্যাচ (২০ রাউন্ডে শেষ)</span></label>
           </div>
           <button id="btn-create-room" class="btn btn-maroon btn-lg shimmer-btn" type="button">🏠 নতুন রুম তৈরি করুন</button>
           <div class="or-line"><span>অথবা রুমে যোগ দিন</span></div>
@@ -191,8 +205,8 @@
                 <div class="demo-meter"><div class="demo-meter-fill"></div></div>
                 <div class="demo-rent-jump">ভাড়া: ₹560 → <strong>₹8,000!</strong></div>
               </div>
-              <h3>বাড়ি ও হোটেল তৈরি</h3>
-              <p>একই রঙের সব শহর হলে <strong>৩টি বাড়ি</strong> ও <strong>১টি হোটেল</strong> বানিয়ে ভাড়া বহুগুণ বাড়িয়ে নিন!</p>
+              <h3>বাড়ি, হোটেল ও কেনার উপহার</h3>
+              <p>পুরো রঙের গ্রুপে <strong>৩টি বাড়ি</strong> ও <strong>হোটেল</strong>! আর <strong>কেনার উপহার ও ঘরে ফেরা</strong> চালু থাকলে অর্ধেক খরচে ১টি আপগ্রেড পাবেন (গ্রুপ ছাড়া সর্বোচ্চ ২ বাড়ি)।</p>
             </div>
             <div class="tour-slide">
               <div class="demo-stage stage-flip">
@@ -286,24 +300,42 @@
         <img src="./assets/ui/mandala.svg" class="bg-m br" alt="" />
       </div>
 
-      <!-- সূক্ষ্ম ইউটিলিটি টপ বার -->
+      <!-- সূক্ষ্ম ইউটিলিটি টপ বার (>=40px টাচ টার্গেট + মেনু বাটন) -->
       <header class="top-bar royal-top-bar">
         <div class="top-left">
-          <button id="btn-home" class="icon-btn" type="button" title="লবিতে ফিরুন">‹</button>
+          <button id="btn-home" class="icon-btn top-target-btn" type="button" title="লবিতে ফিরুন" aria-label="লবিতে ফিরুন">‹</button>
           <span class="top-title">ব্যবসায়ী</span>
           <span id="round-pill" class="round-pill hidden">রাউন্ড ১</span>
           <span id="timer-pill" class="timer-pill hidden">15:00</span>
           <span id="online-badge" class="badge-pill hidden">রুম</span>
         </div>
         <div class="top-right">
-          <button id="btn-power-cards" class="btn btn-sm btn-outline royal-chip-btn" type="button" title="পাওয়ার কার্ড">কার্ড <span id="power-badge">0</span></button>
-          <button id="btn-extra-panel" class="btn btn-sm btn-outline royal-chip-btn" type="button" title="মহাজন ঋণ ও গোপন মিশন">ঋণ</button>
-          <button id="btn-trade-desk" class="btn btn-sm btn-outline desk-only" type="button">ট্রেড</button>
-          <button id="btn-my-props" class="btn btn-sm btn-gold desk-only" type="button">প্রপার্টি</button>
-          <button id="btn-open-rules" class="btn btn-sm btn-outline desk-only" type="button">নিয়ম</button>
-          <button id="btn-voice-game" class="icon-btn" type="button" title="বাংলা কণ্ঠ">কণ্ঠ</button>
-          <button id="btn-theme-game" class="icon-btn" type="button" title="ডার্ক / লাইট থিম">থিম</button>
-          <button id="btn-sound-game" class="icon-btn" type="button" title="শব্দ">শব্দ</button>
+          <button id="btn-trade-desk" class="btn btn-sm btn-outline desk-only top-target-btn" type="button">ট্রেড</button>
+          <button id="btn-my-props" class="btn btn-sm btn-gold desk-only top-target-btn" type="button">প্রপার্টি</button>
+          <button id="btn-open-rules" class="btn btn-sm btn-outline desk-only top-target-btn" type="button">নিয়ম</button>
+          <div class="top-menu-wrap">
+            <button id="btn-top-menu" class="icon-btn top-target-btn top-menu-btn" type="button" title="মেনু" aria-label="মেনু" aria-expanded="false" aria-controls="top-menu-popover">
+              ☰<span id="top-menu-badge" class="top-menu-badge hidden">0</span>
+            </button>
+            <div id="top-menu-popover" class="top-menu-popover hidden" role="menu">
+              <button id="btn-power-cards" class="menu-item-btn" type="button" role="menuitem">
+                <span>⚡ পাওয়ার কার্ড</span>
+                <span id="power-badge" class="menu-count-pill">0</span>
+              </button>
+              <button id="btn-extra-panel" class="menu-item-btn" type="button" role="menuitem">
+                <span>🏦 মহাজন ঋণ ও মিশন</span>
+              </button>
+              <button id="btn-voice-game" class="menu-item-btn" type="button" role="menuitem">
+                <span id="voice-menu-label">🗣️ বাংলা কণ্ঠ: চালু</span>
+              </button>
+              <button id="btn-theme-game" class="menu-item-btn" type="button" role="menuitem">
+                <span id="theme-menu-label">🌙 থিম: ডার্ক</span>
+              </button>
+              <button id="btn-sound-game" class="menu-item-btn" type="button" role="menuitem">
+                <span id="sound-menu-label">🔊 শব্দ: চালু</span>
+              </button>
+            </div>
+          </div>
         </div>
       </header>
 
@@ -643,6 +675,22 @@
         <div id="lock-picker-wrap" class="hidden" style="margin-top:10px">
           <div class="field-label" style="margin-bottom:6px">কোন শহরটি ২ রাউন্ডের জন্য লক করবেন?</div>
           <div id="lock-picker-list" class="props-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- কেনার উপহার / ঘরে ফেরা আপগ্রেড শিট -->
+    <div id="gift-modal" class="modal sheet-modal hidden" role="dialog" aria-modal="true" aria-label="কেনার উপহার">
+      <div class="modal-card props-card sheet-card">
+        <div class="sheet-handle"></div>
+        <div class="modal-head-row">
+          <h2 id="gift-title">🎁 কেনার উপহার!</h2>
+        </div>
+        <p id="gift-desc" class="modal-sub"></p>
+        <div class="gift-note">পুরো রঙের গ্রুপ ছাড়া সর্বোচ্চ ২টি বাড়ি · ৩য় বাড়ি ও হোটেলের জন্য পুরো গ্রুপ লাগবে।</div>
+        <div id="gift-list" class="props-list"></div>
+        <div class="modal-actions">
+          <button id="btn-gift-skip" class="btn btn-outline" style="width:100%" type="button">এখন না</button>
         </div>
       </div>
     </div>

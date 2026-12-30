@@ -72,10 +72,10 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release delete v5.0.1 --yes || true
-          git tag -d v5.0.1 || true
-          git push origin :refs/tags/v5.0.1 || true
-          gh release create v5.0.1 Babshahi.apk \
-            --title "ব্যবসায়ী (Babshahi) v5.0.1 — Android APK" \
-            --notes "v5.0.1 আপডেট: টোটো রাইড (১ ঘর সামনে/পিছনে ₹300) নিয়ম ও পপআপ অপশনটি সম্পূর্ণ সরানো হয়েছে। রয়্যাল বারগেন্ডি–গোল্ড–ক্রিম মোবাইল UI ও বাকি সব ফিচার অপরিবর্তিত আছে।" \
+          gh release delete v5.1.0 --yes || true
+          git tag -d v5.1.0 || true
+          git push origin :refs/tags/v5.1.0 || true
+          gh release create v5.1.0 Babshahi.apk \
+            --title "ব্যবসায়ী (Babshahi) v5.1.0 — Android APK" \
+            --notes "v5.1.0 আপডেট: বোর্ডে ≥১০px বোল্ড নাম ও ২×২ ছোট গুটি, ≥৪০px টপ বার মেনু, একক মোড ড্রপডাউন (ক্লাসিক/১৫ মিনিট/২০ রাউন্ড), প্রিসেট (ক্লাসিক/মস্তি/কাস্টম), 'অন্যরা এলে ভাড়া দেবে' টেবিল ও বিল্ড বন্ধের কারণ, এবং নতুন নিয়ম 'কেনার উপহার ও ঘরে ফেরা' (৫০% খরচে +১ আপগ্রেড; গ্রুপ ছাড়া সর্বোচ্চ ২ বাড়ি)।" \
             --latest

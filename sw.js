@@ -1,4 +1,4 @@
-const CACHE_NAME = 'babshahi-v5.0.1';
+const CACHE_NAME = 'babshahi-v5.1.0';
 const CITY_SVGS = [
   'go','jail','club','gotojail','chance','chest','tax',
   'siliguri','darjeeling','patna','bhubaneswar','guwahati',
