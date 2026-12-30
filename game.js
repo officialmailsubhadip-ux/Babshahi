@@ -700,9 +700,14 @@
       Object.keys(g.props).forEach((tid) => {
         const pr = g.props[tid];
         if (!pr) return;
+        const tile = TILES[Number(tid)];
+        if (tile && isBuyable(tile)) {
+          const maxCap = tile.type === 'city' ? 4 : 2;
+          pr.houses = pr.mortgaged ? 0 : (Number.isFinite(pr.houses) ? Math.max(0, Math.min(maxCap, Math.floor(pr.houses))) : 0);
+        }
         if (typeof pr.paidHouseCost !== 'number' || !Number.isFinite(pr.paidHouseCost) || pr.paidHouseCost < 0) {
-          const tile = TILES[Number(tid)];
-          pr.paidHouseCost = (tile?.houseCost && pr.houses > 0) ? pr.houses * tile.houseCost : 0;
+          const unit = tile ? (tile.houseCost || Math.floor(tile.price * 0.2)) : 0;
+          pr.paidHouseCost = pr.houses > 0 ? pr.houses * unit : 0;
         } else {
           pr.paidHouseCost = Math.floor(pr.paidHouseCost);
         }
@@ -799,8 +804,9 @@
       if (pr.owner === pIdx) {
         const tile = TILES[Number(tid)];
         total += pr.mortgaged ? Math.floor(tile.price * 0.5) : tile.price;
-        if (tile.houseCost && pr.houses > 0) {
-          total += typeof pr.paidHouseCost === 'number' ? pr.paidHouseCost : (pr.houses * tile.houseCost);
+        if (tile && pr.houses > 0 && !pr.mortgaged) {
+          const fallback = pr.houses * (tile.houseCost || Math.floor(tile.price * 0.2));
+          total += typeof pr.paidHouseCost === 'number' ? pr.paidHouseCost : fallback;
         }
       }
     });
@@ -1185,12 +1191,19 @@
   function calcProgressiveTax(tile, pIdx) {
     const owned = TILES.filter((t) => isBuyable(t) && game.props[t.id].owner === pIdx);
     const propCount = owned.length;
-    const houseCount = owned.reduce((sum, t) => sum + (game.props[t.id].houses || 0), 0);
+    const houseCount = owned.reduce((sum, t) => sum + (t.type === 'city' ? (game.props[t.id].houses || 0) : 0), 0);
     const base = tile.baseTax ?? 250;
     const perProp = tile.perProp ?? 150;
     const perHouse = tile.perHouse ?? 100;
     const total = base + propCount * perProp + houseCount * perHouse;
     return { base, propCount, houseCount, perProp, perHouse, total };
+  }
+
+  function upgradeRentMultiplier(tile, level) {
+    if (!tile || tile.type === 'city') return 1;
+    if (level >= 2) return 2;
+    if (level === 1) return 1.5;
+    return 1;
   }
 
   function calcRent(tile, propState, diceSum) {
@@ -1207,11 +1220,12 @@
     } else if (tile.type === 'rail') {
       const cnt = TILES.filter((t) => t.type === 'rail' && game.props[t.id].owner === owner).length;
       rent = tile.rents[Math.min(cnt - 1, tile.rents.length - 1)] || 300;
+      rent = Math.round(rent * upgradeRentMultiplier(tile, propState.houses || 0));
     } else if (tile.type === 'air') {
-      rent = tile.rents[0];
+      rent = Math.round(tile.rents[0] * upgradeRentMultiplier(tile, propState.houses || 0));
     } else if (tile.type === 'utility') {
       const cnt = TILES.filter((t) => t.type === 'utility' && game.props[t.id].owner === owner).length;
-      rent = diceSum * (cnt >= 2 ? 120 : 60);
+      rent = Math.round(diceSum * (cnt >= 2 ? 120 : 60) * upgradeRentMultiplier(tile, propState.houses || 0));
     }
     if (rent > 0 && isTilePujo(tile)) rent *= 2;
     return rent;
@@ -1473,7 +1487,7 @@
         } else {
           addLog(`${p.name} নিজের প্রপার্টি ${tile.name}-এ আছেন।`);
         }
-        if (tile.type === 'city' && !st.mortgaged && maybeStartGiftPhase(pIdx, 'home', tile.id)) return;
+        if (isBuyable(tile) && !st.mortgaged && maybeStartGiftPhase(pIdx, 'home', tile.id)) return;
         game.phase = 'end'; return;
       }
       if (st.mortgaged) { addLog(`${tile.name} বন্ধক থাকায় ভাড়া নেই।`); game.phase = 'end'; return; }
@@ -1693,7 +1707,10 @@
       changeCash(pIdx, total); sfx.buy();
     } else if (card.type === 'repairs') {
       let count = 0;
-      Object.values(game.props).forEach((pr) => { if (pr.owner === pIdx) count += pr.houses; });
+      Object.keys(game.props).forEach((tid) => {
+        const pr = game.props[tid];
+        if (pr.owner === pIdx && TILES[Number(tid)]?.type === 'city') count += pr.houses;
+      });
       const fee = count * card.perHouse;
       if (fee > 0) { sfx.pay(); changeCash(pIdx, -fee); game.clubPot += fee; }
     } else if (card.type === 'move') {
@@ -1714,41 +1731,85 @@
     syncAll(); maybeBotAct();
   }
 
-  // --- কেনার উপহার ও ঘরে ফেরা (অর্ধেক খরচে +১ আপগ্রেড) ---
-  function halfHouseCost(tile) {
-    return Math.floor((tile?.houseCost || 0) * 0.5);
+  // --- কেনার উপহার ও ঘরে ফেরা (শহর: ৫০% বাড়ি খরচ · রেল/বিমানবন্দর/বিদ্যুৎ/জল: দামের ২০%) ---
+  function getGiftUpgradeCost(tile) {
+    if (!tile) return 0;
+    if (tile.type === 'city') return Math.floor((tile.houseCost || 0) * 0.5);
+    return Math.floor((tile.price || 0) * 0.2);
   }
   function getMaxGiftLevel(pIdx, tile) {
+    if (!tile || tile.type !== 'city') return 2;
     return ownsFullGroup(pIdx, tile.group) ? 4 : 2;
   }
-  function houseLevelLabel(lvl) {
+  function propLevelLabel(tile, lvl) {
+    if (tile && tile.type !== 'city') {
+      if (lvl >= 2) return '★★ স্তর ২ (২× ভাড়া)';
+      if (lvl === 1) return '★ স্তর ১ (১.৫× ভাড়া)';
+      return 'সাধারণ স্তর';
+    }
     if (lvl >= 4) return '🏨 হোটেল';
     if (lvl > 0) return `${toBnNum(lvl)} বাড়ি (${'🏠'.repeat(lvl)})`;
     return 'খালি জমি';
   }
+  function estimateLevelRent(tile, ownerId, lvl) {
+    if (!tile) return 0;
+    if (tile.type === 'city') {
+      let r = tile.rents[lvl] || tile.rents[0];
+      if (lvl === 0 && ownerId !== null && ownsFullGroup(ownerId, tile.group)) r = Math.round(r * 1.5);
+      return r;
+    }
+    const mult = upgradeRentMultiplier(tile, lvl);
+    if (tile.type === 'rail') {
+      const cnt = ownerId !== null ? (TILES.filter((t) => t.type === 'rail' && game.props[t.id].owner === ownerId).length || 1) : 1;
+      return Math.round((tile.rents[Math.min(cnt - 1, tile.rents.length - 1)] || 300) * mult);
+    }
+    if (tile.type === 'air') return Math.round((tile.rents[0] || 400) * mult);
+    if (tile.type === 'utility') {
+      const cnt = ownerId !== null ? (TILES.filter((t) => t.type === 'utility' && game.props[t.id].owner === ownerId).length || 1) : 1;
+      return Math.round(7 * (cnt >= 2 ? 120 : 60) * mult);
+    }
+    return 0;
+  }
+  function rentUpgradePreview(tile, ownerId, lvl) {
+    if (tile.type === 'utility') {
+      const cnt = TILES.filter((t) => t.type === 'utility' && game.props[t.id].owner === ownerId).length || 1;
+      const baseM = cnt >= 2 ? 120 : 60;
+      const curM = Math.round(baseM * upgradeRentMultiplier(tile, lvl));
+      const nextM = Math.round(baseM * upgradeRentMultiplier(tile, lvl + 1));
+      return `ভাড়া: ছক্কা×${toBnNum(curM)} → <strong>ছক্কা×${toBnNum(nextM)}</strong>`;
+    }
+    if (tile.type === 'city' && lvl >= 4) return `ভাড়া: ₹${tile.rents[4]}`;
+    if (tile.type !== 'city' && lvl >= 2) return `ভাড়া: ₹${estimateLevelRent(tile, ownerId, 2)}`;
+    return `ভাড়া: ₹${estimateLevelRent(tile, ownerId, lvl)} → <strong>₹${estimateLevelRent(tile, ownerId, lvl + 1)}</strong>`;
+  }
   function getGiftCandidates(pIdx, source, focusTileId) {
     if (source === 'home') {
       const tile = TILES[focusTileId];
-      if (!tile || tile.type !== 'city') return [];
+      if (!tile || !isBuyable(tile)) return [];
       const pr = game.props[tile.id];
       if (!pr || pr.owner !== pIdx || pr.mortgaged) return [];
       return [tile];
     }
-    const owned = TILES.filter((t) => t.type === 'city' && game.props[t.id].owner === pIdx && !game.props[t.id].mortgaged && game.props[t.id].houses < 4);
+    const owned = TILES.filter((t) => {
+      if (!isBuyable(t)) return false;
+      const pr = game.props[t.id];
+      const hardMax = t.type === 'city' ? 4 : 2;
+      return pr.owner === pIdx && !pr.mortgaged && pr.houses < hardMax;
+    });
     owned.sort((a, b) => (a.id === focusTileId ? -1 : b.id === focusTileId ? 1 : a.id - b.id));
     return owned;
   }
   function maybeStartGiftPhase(pIdx, source, tileId) {
     if (!game?.features?.buyGift) return false;
     const focusTile = TILES[tileId];
-    if (!focusTile || focusTile.type !== 'city') return false;
+    if (!focusTile || !isBuyable(focusTile)) return false;
     const p = game.players[pIdx];
     if (!p || p.bankrupt) return false;
     const candidates = getGiftCandidates(pIdx, source, tileId);
     const upgradeable = candidates.filter((t) => game.props[t.id].houses < getMaxGiftLevel(pIdx, t));
     if (upgradeable.length === 0) return false;
-    if (!p.isBot && !upgradeable.some((t) => p.cash >= halfHouseCost(t))) {
-      showToast(source === 'home' ? 'ঘরে ফেরার অর্ধেক দামের আপগ্রেডের মতো পর্যাপ্ত টাকা নেই।' : 'কেনার উপহারের জন্য পর্যাপ্ত টাকা নেই।');
+    if (!p.isBot && !upgradeable.some((t) => p.cash >= getGiftUpgradeCost(t))) {
+      showToast(source === 'home' ? 'ঘরে ফেরার আপগ্রেডের মতো পর্যাপ্ত টাকা নেই।' : 'কেনার উপহারের জন্য পর্যাপ্ত টাকা নেই।');
       return false;
     }
     el.propsModal?.classList.add('hidden');
@@ -1768,26 +1829,30 @@
     const tile = TILES[tileId];
     const pr = game.props[tileId];
     const p = game.players[pIdx];
-    if (!tile || tile.type !== 'city' || !pr || pr.owner !== pIdx || pr.mortgaged) return;
+    if (!tile || !isBuyable(tile) || !pr || pr.owner !== pIdx || pr.mortgaged) return;
     const maxLvl = getMaxGiftLevel(pIdx, tile);
     if (pr.houses >= maxLvl) {
-      showToast(maxLvl === 2 ? 'পুরো গ্রুপ ছাড়া সর্বোচ্চ ২টি বাড়ি বানানো যাবে!' : 'সর্বোচ্চ হোটেল তৈরি হয়ে গেছে!');
+      if (tile.type !== 'city') showToast('এই প্রপার্টিতে সর্বোচ্চ ২ স্তর আপগ্রেড হয়ে গেছে!');
+      else showToast(maxLvl === 2 ? 'পুরো গ্রুপ ছাড়া সর্বোচ্চ ২টি বাড়ি বানানো যাবে!' : 'সর্বোচ্চ হোটেল তৈরি হয়ে গেছে!');
       return;
     }
-    const cost = halfHouseCost(tile);
+    const cost = getGiftUpgradeCost(tile);
     if (p.cash < cost) { showToast(`আরো ₹${cost - p.cash} টাকা লাগবে!`); return; }
-    const prevCost = typeof pr.paidHouseCost === 'number' ? pr.paidHouseCost : pr.houses * tile.houseCost;
+    const unitFallback = tile.houseCost || cost;
+    const prevCost = typeof pr.paidHouseCost === 'number' ? pr.paidHouseCost : pr.houses * unitFallback;
     changeCash(pIdx, -cost);
     pr.houses += 1;
     pr.paidHouseCost = prevCost + cost;
     game.pendingGift = null;
     game.phase = 'end';
-    sfx.buy(); haptic(30); if (pr.houses === 4) fireConfetti(45);
+    sfx.buy(); haptic(30); if (tile.type === 'city' && pr.houses === 4) fireConfetti(45);
     const label = pg.source === 'home' ? '🏡 ঘরে ফেরা' : '🎁 কেনার উপহার';
-    const lvlTxt = pr.houses === 4 ? 'হোটেল' : `${toBnNum(pr.houses)} নম্বর বাড়ি`;
-    addLog(`${label}: ${p.name} ৫০% খরচে (₹${cost}) ${tile.name}-এ ${lvlTxt} তৈরি করলেন!`);
+    const lvlTxt = tile.type === 'city'
+      ? (pr.houses === 4 ? 'হোটেল' : `${toBnNum(pr.houses)} নম্বর বাড়ি`)
+      : `স্তর ${toBnNum(pr.houses)} (${pr.houses >= 2 ? '২×' : '১.৫×'} ভাড়া)`;
+    addLog(`${label}: ${p.name} ₹${cost} খরচে ${tile.name} → ${lvlTxt} আপগ্রেড করলেন!`);
     showToast(`${label}: ${tile.name} → ${lvlTxt} (-₹${cost})`);
-    speakBn(`${p.name} অর্ধেক খরচে ${tile.name} আপগ্রেড করলেন`);
+    speakBn(`${p.name} ${tile.name} আপগ্রেড করলেন`);
     syncAll(); maybeBotAct();
   }
   function hostGiftSkip(pIdx) {
@@ -1955,6 +2020,10 @@
     if (!fromP || !toP || fromP.cash < trade.offerCash || toP.cash < trade.wantCash) {
       showToast('পর্যাপ্ত নগদ টাকা নেই!'); return;
     }
+    const isBadTile = (tid, expectOwner) => !Number.isInteger(tid) || tid < 0 || tid >= TILES.length || !isBuyable(TILES[tid]) || !game.props[tid] || game.props[tid].owner !== expectOwner || game.props[tid].houses > 0;
+    const badOffer = (trade.offerProps || []).some((tid) => isBadTile(tid, trade.fromId));
+    const badWant = (trade.wantProps || []).some((tid) => isBadTile(tid, trade.toId));
+    if (badOffer || badWant) { showToast('আপগ্রেড করা বা অবৈধ প্রপার্টি ট্রেড করা যাবে না!'); return; }
     if (toP.isBot) {
       // বটের ন্যায্য মূল্যের হিসাব
       const valProps = (arr) => arr.reduce((s, id) => s + TILES[id].price, 0);
@@ -2059,11 +2128,13 @@
         const pg = game.pendingGift;
         const bp = game.players[pg.pIdx];
         const choices = getGiftCandidates(pg.pIdx, pg.source, pg.tileId)
-          .filter((t) => game.props[t.id].houses < getMaxGiftLevel(pg.pIdx, t) && (bp.cash - halfHouseCost(t)) >= BOT_CASH_RESERVE);
+          .filter((t) => game.props[t.id].houses < getMaxGiftLevel(pg.pIdx, t) && (bp.cash - getGiftUpgradeCost(t)) >= BOT_CASH_RESERVE);
         if (choices.length > 0) {
           choices.sort((a, b) => {
-            const gainA = (a.rents[game.props[a.id].houses + 1] - a.rents[game.props[a.id].houses]) / Math.max(1, halfHouseCost(a));
-            const gainB = (b.rents[game.props[b.id].houses + 1] - b.rents[game.props[b.id].houses]) / Math.max(1, halfHouseCost(b));
+            const hA = game.props[a.id].houses;
+            const hB = game.props[b.id].houses;
+            const gainA = (estimateLevelRent(a, pg.pIdx, hA + 1) - estimateLevelRent(a, pg.pIdx, hA)) / Math.max(1, getGiftUpgradeCost(a));
+            const gainB = (estimateLevelRent(b, pg.pIdx, hB + 1) - estimateLevelRent(b, pg.pIdx, hB)) / Math.max(1, getGiftUpgradeCost(b));
             return gainB - gainA;
           });
           hostGiftUpgrade(pg.pIdx, choices[0].id);
@@ -2116,21 +2187,35 @@
   // --- মডাল ---
   function rentTableHTML(tile, currentHouses = -1, compact = false) {
     let rows = '';
+    let subNote = '';
     if (tile.type === 'city') {
       const labels = ['খালি জমি', '১ বাড়ি 🏠', '২ বাড়ি 🏠🏠', '৩ বাড়ি 🏠🏠🏠', 'হোটেল 🏨'];
       rows = labels.map((lbl, idx) => `<tr class="${currentHouses === idx ? 'current-lvl' : ''}"><td>${lbl}</td><td>₹${tile.rents[idx].toLocaleString('en-IN')}</td></tr>`).join('');
+      subNote = `বাড়ি: ₹${tile.houseCost}`;
     } else if (tile.type === 'rail') {
-      rows = `<tr><td>১টি রেলওয়ে</td><td>₹300</td></tr><tr><td>২টি রেলওয়ে</td><td>₹650</td></tr>`;
+      subNote = `আপগ্রেড: ₹${Math.floor(tile.price * 0.2)}/স্তর`;
+      rows = `
+        <tr class="${currentHouses === 0 ? 'current-lvl' : ''}"><td>সাধারণ (১টি / ২টি)</td><td>₹300 / ₹650</td></tr>
+        <tr class="${currentHouses === 1 ? 'current-lvl' : ''}"><td>★ স্তর ১ (১.৫×)</td><td>₹450 / ₹975</td></tr>
+        <tr class="${currentHouses === 2 ? 'current-lvl' : ''}"><td>★★ স্তর ২ (২×)</td><td>₹600 / ₹1,300</td></tr>`;
     } else if (tile.type === 'air') {
-      rows = `<tr><td>বিমানবন্দর</td><td>₹400</td></tr>`;
+      subNote = `আপগ্রেড: ₹${Math.floor(tile.price * 0.2)}/স্তর`;
+      rows = `
+        <tr class="${currentHouses === 0 ? 'current-lvl' : ''}"><td>সাধারণ</td><td>₹400</td></tr>
+        <tr class="${currentHouses === 1 ? 'current-lvl' : ''}"><td>★ স্তর ১ (১.৫×)</td><td>₹600</td></tr>
+        <tr class="${currentHouses === 2 ? 'current-lvl' : ''}"><td>★★ স্তর ২ (২×)</td><td>₹800</td></tr>`;
     } else if (tile.type === 'utility') {
-      rows = `<tr><td>১টি ইউটিলিটি</td><td>ছক্কা × ৬০</td></tr><tr><td>২টি ইউটিলিটি</td><td>ছক্কা × ১২০</td></tr>`;
+      subNote = `আপগ্রেড: ₹${Math.floor(tile.price * 0.2)}/স্তর`;
+      rows = `
+        <tr class="${currentHouses === 0 ? 'current-lvl' : ''}"><td>সাধারণ (১টি / ২টি)</td><td>ছক্কা × ৬০ / ১২০</td></tr>
+        <tr class="${currentHouses === 1 ? 'current-lvl' : ''}"><td>★ স্তর ১ (১.৫×)</td><td>ছক্কা × ৯০ / ১৮০</td></tr>
+        <tr class="${currentHouses === 2 ? 'current-lvl' : ''}"><td>★★ স্তর ২ (২×)</td><td>ছক্কা × ১২০ / ২৪০</td></tr>`;
     } else {
       return '';
     }
     const wrapCls = compact ? 'prop-rent-mini' : '';
     return `<div class="${wrapCls}">
-      <div class="rent-table-title"><span>অন্যরা এলে ভাড়া দেবে</span>${tile.houseCost ? `<small style="opacity:0.8">বাড়ি: ₹${tile.houseCost}</small>` : ''}</div>
+      <div class="rent-table-title"><span>অন্যরা এলে ভাড়া দেবে</span><small style="opacity:0.82">${subNote}</small></div>
       <table class="rent-table">
         <thead><tr><th>স্তর</th><th>ভাড়া</th></tr></thead>
         <tbody>${rows}</tbody>
@@ -2208,7 +2293,7 @@
       const color = tile.group ? GROUP_COLORS[tile.group].hex : '#5b3b29';
       const reason = tile.type === 'city' ? getBuildDisabledReason(pIdx, tile, pr) : '';
       const canBuild = tile.type === 'city' && !reason;
-      const hLabel = pr.houses === 4 ? '🏨 হোটেল' : (pr.houses > 0 ? '🏠'.repeat(pr.houses) : 'খালি জমি');
+      const hLabel = propLevelLabel(tile, pr.houses);
       const row = document.createElement('div');
       row.className = 'prop-row'; row.style.borderLeftColor = color;
       row.innerHTML = `
@@ -2253,7 +2338,10 @@
         : 'linear-gradient(180deg, #b8332e, #851d1a)';
       el.fcArt.src = tileImgPath(fTile);
       if (isBuyable(fTile)) {
-        const fRent = fTile.type === 'city' ? fTile.rents[0] : (fTile.type === 'utility' ? 420 : (fTile.rents ? fTile.rents[0] : 0));
+        const fPr = game.props[fTile.id];
+        const fRent = fTile.type === 'utility'
+          ? Math.round(7 * (fPr.owner !== null && TILES.filter((t) => t.type === 'utility' && game.props[t.id].owner === fPr.owner).length >= 2 ? 120 : 60) * upgradeRentMultiplier(fTile, fPr.houses || 0))
+          : estimateLevelRent(fTile, fPr.owner, fPr.houses || 0);
         el.fcPrice.textContent = `মূল্য: ₹${toBnNum(fTile.price.toLocaleString('en-IN'))}`;
         el.fcRent.textContent = `ভাড়া: ₹${toBnNum(fRent.toLocaleString('en-IN'))}`;
       } else {
@@ -2310,22 +2398,29 @@
       const focusTile = TILES[pg.tileId];
       el.giftTitle.textContent = pg.source === 'home' ? '🏡 ঘরে ফেরা!' : '🎁 কেনার উপহার!';
       el.giftDesc.textContent = pg.source === 'home'
-        ? `${gp.name}, নিজের শহর ${focusTile.name}-এ আসায় ৫০% খরচে ১ স্তর আপগ্রেড করতে পারেন! (নগদ: ₹${gp.cash.toLocaleString('en-IN')})`
-        : `${gp.name}, ${focusTile.name} কেনার উপহার! যে কোনো ১টি শহরে ৫০% খরচে ১ স্তর আপগ্রেড করুন। (নগদ: ₹${gp.cash.toLocaleString('en-IN')})`;
+        ? `${gp.name}, নিজের ${focusTile.type === 'city' ? 'শহর' : 'প্রপার্টি'} ${focusTile.name}-এ আসায় ১ স্তর আপগ্রেড করতে পারেন! (নগদ: ₹${gp.cash.toLocaleString('en-IN')})`
+        : `${gp.name}, ${focusTile.name} কেনার উপহার! যে কোনো ১টি প্রপার্টি ১ স্তর আপগ্রেড করুন। (নগদ: ₹${gp.cash.toLocaleString('en-IN')})`;
       const candidates = getGiftCandidates(pg.pIdx, pg.source, pg.tileId);
       el.giftList.innerHTML = '';
       candidates.forEach((t) => {
         const pr = game.props[t.id];
         const maxLvl = getMaxGiftLevel(pg.pIdx, t);
-        const cost = halfHouseCost(t);
-        const nextLvl = pr.houses + 1;
+        const cost = getGiftUpgradeCost(t);
         let reason = '';
-        if (pr.houses >= maxLvl) reason = maxLvl === 2 ? '৩য় বাড়ি ও হোটেলের জন্য পুরো রঙের গ্রুপ লাগবে' : 'সর্বোচ্চ হোটেল তৈরি হয়ে গেছে';
-        else if (gp.cash < cost) reason = `আরো ₹${(cost - gp.cash).toLocaleString('en-IN')} টাকা লাগবে`;
+        if (pr.houses >= maxLvl) {
+          reason = t.type !== 'city'
+            ? 'সর্বোচ্চ ২ স্তর আপগ্রেড হয়ে গেছে'
+            : (maxLvl === 2 ? '৩য় বাড়ি ও হোটেলের জন্য পুরো রঙের গ্রুপ লাগবে' : 'সর্বোচ্চ হোটেল তৈরি হয়ে গেছে');
+        } else if (gp.cash < cost) {
+          reason = `আরো ₹${(cost - gp.cash).toLocaleString('en-IN')} টাকা লাগবে`;
+        }
         const tag = t.id === pg.tileId
           ? (pg.source === 'home' ? '<span class="gift-tag home-tag">ঘরে ফেরা</span>' : '<span class="gift-tag">নতুন কেনা</span>')
           : '';
-        const rentLine = pr.houses < 4 ? `ভাড়া: ₹${t.rents[pr.houses]} → <strong>₹${t.rents[nextLvl]}</strong>` : `ভাড়া: ₹${t.rents[4]}`;
+        const rentLine = rentUpgradePreview(t, pg.pIdx, pr.houses);
+        const btnCostHtml = t.type === 'city'
+          ? `<span class="gift-cost-strike">₹${t.houseCost}</span>₹${cost}`
+          : `₹${cost} · ২০%`;
         const row = document.createElement('div');
         row.className = 'prop-row';
         row.style.borderLeftColor = GROUP_COLORS[t.group]?.hex || '#7b1b22';
@@ -2334,11 +2429,11 @@
             <img class="prop-thumb" src="${tileImgPath(t)}" alt="${t.name}" />
             <div>
               <div class="prop-title">${t.name}${tag}</div>
-              <div class="prop-sub">${houseLevelLabel(pr.houses)} · ${rentLine}</div>
+              <div class="prop-sub">${propLevelLabel(t, pr.houses)} · ${rentLine}</div>
             </div>
           </div>
           <div class="build-col">
-            <button class="btn btn-sm btn-gold" data-gtid="${t.id}" ${reason ? 'disabled' : ''}>+১ আপগ্রেড (<span class="gift-cost-strike">₹${t.houseCost}</span>₹${cost})</button>
+            <button class="btn btn-sm btn-gold" data-gtid="${t.id}" ${reason ? 'disabled' : ''}>+১ আপগ্রেড (${btnCostHtml})</button>
             ${reason ? `<div class="build-reason">${reason}</div>` : ''}
           </div>`;
         const btn = row.querySelector('button');
@@ -2427,7 +2522,7 @@
       cell.classList.toggle('bandh-active', bandhOn);
       cell.classList.toggle('city-locked', lockedOn);
       cell.classList.toggle('pujo-active', pujoOn);
-      cell.querySelectorAll('.tile-status-badge, .owner-badge, .owner-tint').forEach((b) => b.remove());
+      cell.querySelectorAll('.tile-status-badge, .owner-badge, .owner-tint, .prop-lvl-badge').forEach((b) => b.remove());
       cell.classList.remove('owned-tile');
       cell.style.removeProperty('--owner-color');
 
@@ -2459,8 +2554,14 @@
         if (strip) {
           strip.classList.toggle('has-houses', pr.houses > 0);
           strip.innerHTML = pr.houses === 4 ? '<span class="house-pip">🏨</span>' : '<span class="house-pip">🏠</span>'.repeat(pr.houses);
+        } else if (tile.type !== 'city' && pr.houses > 0 && !pr.mortgaged) {
+          const lv = document.createElement('span');
+          lv.className = `prop-lvl-badge lvl-${pr.houses}`;
+          lv.textContent = pr.houses >= 2 ? '★★' : '★';
+          lv.title = `স্তর ${toBnNum(pr.houses)} (${pr.houses >= 2 ? '২×' : '১.৫×'} ভাড়া)`;
+          cell.appendChild(lv);
         }
-        cell.classList.toggle('has-houses', pr.houses > 0);
+        cell.classList.toggle('has-houses', tile.type === 'city' && pr.houses > 0);
       }
       if (bandhOn) {
         const b = document.createElement('span'); b.className = 'tile-status-badge bandh'; b.textContent = '🚫বন্ধ'; cell.appendChild(b);

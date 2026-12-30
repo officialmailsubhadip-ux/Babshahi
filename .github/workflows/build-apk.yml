@@ -72,10 +72,10 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release delete v5.1.0 --yes || true
-          git tag -d v5.1.0 || true
-          git push origin :refs/tags/v5.1.0 || true
-          gh release create v5.1.0 Babshahi.apk \
-            --title "ব্যবসায়ী (Babshahi) v5.1.0 — Android APK" \
-            --notes "v5.1.0 আপডেট: বোর্ডে ≥১০px বোল্ড নাম ও ২×২ ছোট গুটি, ≥৪০px টপ বার মেনু, একক মোড ড্রপডাউন (ক্লাসিক/১৫ মিনিট/২০ রাউন্ড), প্রিসেট (ক্লাসিক/মস্তি/কাস্টম), 'অন্যরা এলে ভাড়া দেবে' টেবিল ও বিল্ড বন্ধের কারণ, এবং নতুন নিয়ম 'কেনার উপহার ও ঘরে ফেরা' (৫০% খরচে +১ আপগ্রেড; গ্রুপ ছাড়া সর্বোচ্চ ২ বাড়ি)।" \
+          gh release delete v5.2.0 --yes || true
+          git tag -d v5.2.0 || true
+          git push origin :refs/tags/v5.2.0 || true
+          gh release create v5.2.0 Babshahi.apk \
+            --title "ব্যবসায়ী (Babshahi) v5.2.0 — Android APK" \
+            --notes "v5.2.0 আপডেট: কেনার উপহার ও ঘরে ফেরা এখন শহর ছাড়াও রেলওয়ে, বিমানবন্দর, বিদ্যুৎ ও জল সরবরাহে কাজ করে! অ-শহর প্রপার্টিতে সর্বোচ্চ ২ স্তর (প্রতি স্তরে দামের ২০%; ১ম স্তর ১.৫× ও ২য় স্তর ২× ভাড়া), বোর্ডে স্টার ব্যাজ ও ভাড়ার টেবিলে সব স্তর দেখানো হয়। বন্ধক বা দেউলিয়া হলে স্তর ০ হয়।" \
             --latest

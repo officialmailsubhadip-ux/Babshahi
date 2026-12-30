@@ -2226,3 +2226,41 @@ body.dark-theme .gift-note {
 }
 
 body.dark-theme .mission-content { background: #1d3324; border-color: #4caf50; color: #e8f5e9; }
+
+/* ====== Non-City Property Upgrade Level Badge (Rail / Air / Utility) ====== */
+.prop-lvl-badge {
+  position: absolute;
+  bottom: 1px;
+  right: 1px;
+  z-index: 5;
+  padding: 0 3px;
+  height: 11px;
+  min-width: 11px;
+  border-radius: 999px;
+  font-size: 7.5px;
+  font-weight: 800;
+  line-height: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #ffe580, #e5a317);
+  color: #3a1204;
+  border: 1px solid #6b3000;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+  letter-spacing: -0.5px;
+}
+.prop-lvl-badge.lvl-2 {
+  background: linear-gradient(180deg, #ffca28, #d84315);
+  color: #fff8dc;
+  border-color: #4a0e00;
+}
+.tile.side-top .prop-lvl-badge {
+  bottom: 2px;
+  right: 1px;
+}
+.tile.side-right .prop-lvl-badge {
+  right: auto;
+  left: 1px;
+  bottom: 1px;
+}
