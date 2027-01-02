@@ -890,6 +890,37 @@ body {
   .deed-card .rent-table th { padding: 2.5px 6px !important; }
 }
 
+/* Strip heavy GPU filters & multi-layer shadows on mobile */
+@media (max-width: 920px) {
+  .royal-bg-mandalas { display: none !important; }
+  .r-pcard,
+  .r-pcard.active,
+  .r-medallion,
+  .r-turn-pill,
+  .board,
+  .feature-card,
+  .fc-header,
+  .die-3d,
+  .club-pot-ribbon .club-pot-box,
+  .royal-dock,
+  .royal-roll-btn {
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35) !important;
+    transition: transform 0.14s ease, opacity 0.14s ease !important;
+  }
+  .r-pcard.active {
+    box-shadow: 0 0 0 2px #f7d682 !important;
+  }
+  .r-pcard.bankrupt { filter: none !important; opacity: 0.38; }
+  .r-crown-top,
+  .board-center .center-title,
+  .smiley-fab,
+  .dock-svg,
+  .royal-roll-btn:disabled {
+    filter: none !important;
+  }
+  .royal-roll-btn:disabled { opacity: 0.58 !important; }
+}
+
 /* Keep desktop looking great too */
 @media (min-width: 921px) {
   .royal-player-row { display: none !important; }

@@ -581,16 +581,27 @@
       </div>
     </div>
 
-    <!-- আমার প্রপার্টি -->
+    <!-- আমার প্রপার্টি (স্টিকি হেডার, ট্যাব, রাজ্যভিত্তিক ও অ্যাকর্ডিয়ন তালিকা) -->
     <div id="props-modal" class="modal sheet-modal hidden" role="dialog" aria-modal="true">
-      <div class="modal-card props-card sheet-card">
-        <div class="sheet-handle"></div>
-        <div class="modal-head-row">
-          <h2>🏘️ আমার প্রপার্টি</h2>
-          <button id="btn-close-props" class="icon-btn" type="button">✕</button>
+      <div class="modal-card props-card sheet-card props-sheet-shell">
+        <div class="props-sticky-head">
+          <div class="sheet-handle"></div>
+          <div class="modal-head-row" style="margin-bottom:4px">
+            <h2>🏘️ আমার প্রপার্টি</h2>
+            <button id="btn-close-props" class="icon-btn" type="button">✕</button>
+          </div>
+          <div class="props-cash-bar">
+            <span id="props-owner-line"></span>
+            <span id="props-count-pill" class="props-count-pill">০টি</span>
+          </div>
+          <div id="props-tabs" class="props-tabs" role="tablist" aria-label="প্রপার্টি ফিল্টার">
+            <button class="props-tab active" data-tab="all" type="button" role="tab" aria-selected="true">সব</button>
+            <button class="props-tab" data-tab="city" type="button" role="tab" aria-selected="false">শহর</button>
+            <button class="props-tab" data-tab="other" type="button" role="tab" aria-selected="false">রেল/অন্যান্য</button>
+            <button class="props-tab" data-tab="mort" type="button" role="tab" aria-selected="false">বন্ধক</button>
+          </div>
         </div>
-        <p id="props-owner-line" class="modal-sub"></p>
-        <div id="props-list" class="props-list"></div>
+        <div id="props-list" class="props-list props-list-scroll"></div>
       </div>
     </div>
 
@@ -713,6 +724,21 @@
       </div>
     </div>
 
+    <!-- ক্লাবের কাছে সরাসরি বিক্রি (কর / মেরামত / অন্যান্য বাধ্যতামূলক চার্জ — কোনো নিলাম বা বন্ধক নয়) -->
+    <div id="club-sell-modal" class="modal sheet-modal hidden" role="dialog" aria-modal="true" aria-label="ক্লাবের কাছে বিক্রি">
+      <div class="modal-card props-card sheet-card props-sheet-shell">
+        <div class="props-sticky-head">
+          <div class="sheet-handle"></div>
+          <div class="modal-head-row" style="margin-bottom:4px">
+            <h2>🏛️ ক্লাবের কাছে বিক্রি করে মেটান</h2>
+          </div>
+          <p id="club-sell-desc" class="modal-sub" style="margin:2px 0 4px"></p>
+          <div class="gift-note" style="margin-bottom:0">ক্লাব সম্পূর্ণ মূল দাম + বাড়ি/আপগ্রেড খরচ দেবে (বন্ধক থাকলে মূল দাম − ৫০% বন্ধক)। বাকি টাকা আপনার কাছেই থাকবে; প্রপার্টিটি মালিকবিহীন হবে।</div>
+        </div>
+        <div id="club-sell-list" class="props-list props-list-scroll"></div>
+      </div>
+    </div>
+
     <!-- মহাজন ঋণ ও গোপন মিশন মডাল -->
     <div id="bank-modal" class="modal sheet-modal hidden" role="dialog" aria-modal="true">
       <div class="modal-card props-card sheet-card">
@@ -733,7 +759,7 @@
         </div>
 
         <div id="mission-section" class="bank-section" style="margin-top:10px">
-          <h3>🎯 গোপন মিশন (পুরস্কার ₹3,000)</h3>
+          <h3>🎯 গোপন মিশন</h3>
           <div id="mission-cover" class="mission-cover hidden">
             <p class="modal-sub" style="margin:4px 0 8px">🔒 শুধু <strong id="mission-cover-name"></strong> দেখবেন!</p>
             <button id="btn-mission-reveal" class="btn btn-maroon btn-sm" type="button">👁️ ট্যাপ করে দেখুন</button>
