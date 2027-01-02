@@ -95,7 +95,7 @@
             <label class="ft-item"><input type="checkbox" id="ft-local-daradari" checked /> <span>🤝 দরাদরি (ভাড়ায় ছক্কা ডুয়েল)</span></label>
             <label class="ft-item"><input type="checkbox" id="ft-local-clublottery" checked /> <span>🎰 ক্লাব লটারি (₹500 বাজি → ₹2,500)</span></label>
             <label class="ft-item"><input type="checkbox" id="ft-local-loan" checked /> <span>🏦 মহাজন ঋণ (₹3,000, সুদ ₹300)</span></label>
-            <label class="ft-item"><input type="checkbox" id="ft-local-mission" checked /> <span>🎯 গোপন মিশন (পুরস্কার ₹3,000)</span></label>
+            <label class="ft-item"><input type="checkbox" id="ft-local-mission" checked /> <span>🎯 ক্লাব মিশন (একসাথে ২টি প্রকাশ্য)</span></label>
             <label class="ft-item"><input type="checkbox" id="ft-local-team" /> <span>🛡️ টিম মোড (২ বনাম ২ — কম থাকলে বট জুড়বে)</span></label>
           </div>
           <div id="player-setup-list" class="player-setup-list"></div>
@@ -133,7 +133,7 @@
             <label class="ft-item"><input type="checkbox" id="ft-online-daradari" checked /> <span>🤝 দরাদরি (ভাড়ায় ছক্কা ডুয়েল)</span></label>
             <label class="ft-item"><input type="checkbox" id="ft-online-clublottery" checked /> <span>🎰 ক্লাব লটারি (₹500 বাজি → ₹2,500)</span></label>
             <label class="ft-item"><input type="checkbox" id="ft-online-loan" checked /> <span>🏦 মহাজন ঋণ (₹3,000, সুদ ₹300)</span></label>
-            <label class="ft-item"><input type="checkbox" id="ft-online-mission" checked /> <span>🎯 গোপন মিশন (পুরস্কার ₹3,000)</span></label>
+            <label class="ft-item"><input type="checkbox" id="ft-online-mission" checked /> <span>🎯 ক্লাব মিশন (একসাথে ২টি প্রকাশ্য)</span></label>
             <label class="ft-item"><input type="checkbox" id="ft-online-team" /> <span>🛡️ টিম মোড (২ বনাম ২ — কম থাকলে বট জুড়বে)</span></label>
           </div>
           <button id="btn-create-room" class="btn btn-maroon btn-lg shimmer-btn" type="button">🏠 নতুন রুম তৈরি করুন</button>
@@ -246,12 +246,12 @@
               <div class="demo-stage stage-events">
                 <div class="demo-event-row">
                   <div class="demo-ev-chip ev-pujo">🏦 মহাজন ঋণ<br/><small>₹3,000 · সুদ ₹300/রা.</small></div>
-                  <div class="demo-ev-chip ev-bandh">🎯 গোপন মিশন<br/><small>পূরণ করলে ₹3,000!</small></div>
+                  <div class="demo-ev-chip ev-bandh">🎯 ক্লাব মিশন<br/><small>একসাথে ২টি প্রকাশ্য মিশন!</small></div>
                 </div>
                 <div class="demo-ev-chip ev-jail">🛡️ ২ বনাম ২ টিম মোড: সঙ্গীর শহরে কোনো ভাড়া নেই!</div>
               </div>
-              <h3>মহাজন ঋণ, গোপন মিশন ও টিম মোড</h3>
-              <p>টাকা লাগলে <strong>₹3,000 ঋণ</strong> নিন (শুরু পার হলে ₹300 সুদ)। প্রতিটি খেলোয়াড়ের ১টি <strong>গোপন মিশন</strong> থাকে—পূরণ করলেই <strong>₹3,000</strong>! আর <strong>৪ জনের টিম মোডে</strong> (২ বনাম ২) সঙ্গীর শহরে ভাড়া লাগবে না।</p>
+              <h3>মহাজন ঋণ, ক্লাব মিশন ও টিম মোড</h3>
+              <p>টাকা লাগলে <strong>₹3,000 ঋণ</strong> নিন (শুরু পার হলে ₹300 সুদ)। ক্লাব সবসময় <strong>২টি প্রকাশ্য মিশন</strong> ঘোষণা করে—যে আগে পূরণ করবে সে আসল দামের ৫০% (কমপক্ষে <strong>₹3,000</strong>) পুরস্কার পাবে! আর <strong>৪ জনের টিম মোডে</strong> (২ বনাম ২) সঙ্গীর শহরে ভাড়া লাগবে না।</p>
             </div>
             <div class="tour-slide">
               <div class="demo-stage stage-win">
@@ -310,6 +310,10 @@
           <span id="online-badge" class="badge-pill hidden">রুম</span>
         </div>
         <div class="top-right">
+          <button id="btn-club-missions" class="icon-btn top-target-btn top-chip-btn hidden" type="button" title="ক্লাব মিশন" aria-label="ক্লাব মিশন">
+            🎯<span id="mission-badge" class="top-menu-badge mission-count-badge hidden">0</span>
+          </button>
+          <button id="btn-where-am-i" class="icon-btn top-target-btn where-btn" type="button" title="আমি কোথায়" aria-label="আমি কোথায়"><span>📍</span><small>কোথায়</small></button>
           <button id="btn-trade-desk" class="btn btn-sm btn-outline desk-only top-target-btn" type="button">ট্রেড</button>
           <button id="btn-my-props" class="btn btn-sm btn-gold desk-only top-target-btn" type="button">প্রপার্টি</button>
           <button id="btn-open-rules" class="btn btn-sm btn-outline desk-only top-target-btn" type="button">নিয়ম</button>
@@ -318,12 +322,16 @@
               ☰<span id="top-menu-badge" class="top-menu-badge hidden">0</span>
             </button>
             <div id="top-menu-popover" class="top-menu-popover hidden" role="menu">
+              <button id="btn-menu-missions" class="menu-item-btn" type="button" role="menuitem">
+                <span>🎯 ক্লাব মিশন</span>
+                <span id="menu-mission-count" class="menu-count-pill">0</span>
+              </button>
               <button id="btn-power-cards" class="menu-item-btn" type="button" role="menuitem">
                 <span>⚡ পাওয়ার কার্ড</span>
                 <span id="power-badge" class="menu-count-pill">0</span>
               </button>
               <button id="btn-extra-panel" class="menu-item-btn" type="button" role="menuitem">
-                <span>🏦 মহাজন ঋণ ও মিশন</span>
+                <span>🏦 মহাজন ঋণ</span>
               </button>
               <button id="btn-voice-game" class="menu-item-btn" type="button" role="menuitem">
                 <span id="voice-menu-label">🗣️ বাংলা কণ্ঠ: চালু</span>
@@ -458,6 +466,7 @@
     </section>
 
     <div id="toast" class="toast hidden"></div>
+    <div id="move-banner" class="move-banner hidden" aria-live="polite"></div>
 
     <!-- শহর কেনার মডাল -->
     <div id="buy-modal" class="modal hidden" role="dialog" aria-modal="true">
@@ -739,12 +748,27 @@
       </div>
     </div>
 
-    <!-- মহাজন ঋণ ও গোপন মিশন মডাল -->
+    <!-- ক্লাব মিশন মডাল (সবার জন্য প্রকাশ্য — একসাথে ২টি সক্রিয়) -->
+    <div id="missions-modal" class="modal sheet-modal hidden" role="dialog" aria-modal="true" aria-label="ক্লাব মিশন">
+      <div class="modal-card props-card sheet-card props-sheet-shell">
+        <div class="props-sticky-head">
+          <div class="sheet-handle"></div>
+          <div class="modal-head-row" style="margin-bottom:2px">
+            <h2>🎯 ক্লাব মিশন</h2>
+            <button id="btn-close-missions" class="icon-btn" type="button">✕</button>
+          </div>
+          <div class="modal-sub" style="margin:2px 0 0;font-size:0.78rem">সবার জন্য প্রকাশ্য! একসাথে ২টি মিশন চালু থাকে — যিনি আগে পূরণ করবেন, তিনিই পুরস্কার পাবেন।</div>
+        </div>
+        <div id="missions-list" class="props-list props-list-scroll"></div>
+      </div>
+    </div>
+
+    <!-- মহাজন ঋণ মডাল -->
     <div id="bank-modal" class="modal sheet-modal hidden" role="dialog" aria-modal="true">
       <div class="modal-card props-card sheet-card">
         <div class="sheet-handle"></div>
         <div class="modal-head-row">
-          <h2>🏦 মহাজন ও গোপন মিশন</h2>
+          <h2>🏦 মহাজন ঋণ</h2>
           <button id="btn-close-bank" class="icon-btn" type="button">✕</button>
         </div>
         <p id="bank-owner-line" class="modal-sub"></p>
@@ -756,15 +780,6 @@
             <button id="btn-loan-borrow" class="btn btn-gold btn-sm" type="button">₹3,000 ঋণ নিন</button>
             <button id="btn-loan-repay" class="btn btn-maroon btn-sm" type="button">₹3,000 পরিশোধ করুন</button>
           </div>
-        </div>
-
-        <div id="mission-section" class="bank-section" style="margin-top:10px">
-          <h3>🎯 গোপন মিশন</h3>
-          <div id="mission-cover" class="mission-cover hidden">
-            <p class="modal-sub" style="margin:4px 0 8px">🔒 শুধু <strong id="mission-cover-name"></strong> দেখবেন!</p>
-            <button id="btn-mission-reveal" class="btn btn-maroon btn-sm" type="button">👁️ ট্যাপ করে দেখুন</button>
-          </div>
-          <div id="mission-content" class="mission-content hidden"></div>
         </div>
       </div>
     </div>

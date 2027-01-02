@@ -18,17 +18,24 @@
   const LB_KEY = 'babshahi_lb_v3';
 
   const MISSIONS = [
-    { id: 'wb_all', title: 'বাংলার সম্রাট', desc: 'পশ্চিমবঙ্গের সব ৩টি শহর (শিলিগুড়ি, দার্জিলিং, কলকাতা) কিনুন।' },
+    { id: 'wb_all', title: 'বাংলার সম্রাট', desc: 'শিলিগুড়ি, দার্জিলিং ও কলকাতা — এই ৩টি শহর কিনুন।' },
+    { id: 'transport_trio', title: 'ভ্রমণ রাজা', desc: 'ইস্টার্ন রেলওয়ে, সাউদার্ন রেলওয়ে ও বিমানবন্দর কিনুন।' },
+    { id: 'metro_trio', title: 'মেট্রো সম্রাট', desc: 'দিল্লি, মুম্বাই ও কলকাতা (রাজকীয় নীল গ্রুপ) দখল করুন।' },
+    { id: 'up_heritage', title: 'উত্তরপ্রদেশ যাত্রা', desc: 'লখনউ, আগ্রা ও বারাণসী — এই ৩টি শহর কিনুন।' },
+    { id: 'south_tour', title: 'দক্ষিণী এক্সপ্রেস', desc: 'কোচি, বেঙ্গালুরু ও চেন্নাই — এই ৩টি শহর কিনুন।' },
+    { id: 'west_biz', title: 'পশ্চিম বাণিজ্য', desc: 'সুরাট, আহমেদাবাদ ও পুনে — এই ৩টি শহর কিনুন।' },
     { id: 'two_groups', title: 'মনোপলি মাস্টার', desc: 'যে কোনো ২টি সম্পূর্ণ রঙের গ্রুপ দখল করুন।' },
     { id: 'eight_props', title: 'জমিদার', desc: 'মোট ৮টি প্রপার্টি মালিকানাধীন করুন।' },
-    { id: 'transport_trio', title: 'ভ্রমণ রাজা', desc: '২টি রেলওয়ে ও বিমানবন্দর — এই ৩টিই কিনুন।' },
-    { id: 'metro_trio', title: 'মেট্রো সম্রাট', desc: 'দিল্লি, মুম্বাই ও কলকাতা (রাজকীয় নীল গ্রুপ) দখল করুন।' },
     { id: 'cash_rich', title: 'ধনকুবের', desc: 'হাতে একসাথে ₹20,000 নগদ টাকা জমা করুন।' }
   ];
+  const ALL_MISSION_IDS = MISSIONS.map((m) => m.id);
   function missionTileIds(missionId) {
     if (missionId === 'wb_all') return [1, 3, 35];
     if (missionId === 'transport_trio') return [5, 23, 15];
     if (missionId === 'metro_trio') return [33, 34, 35];
+    if (missionId === 'up_heritage') return [11, 17, 19];
+    if (missionId === 'south_tour') return [14, 30, 31];
+    if (missionId === 'west_biz') return [24, 25, 26];
     return [];
   }
   function missionRewardFromTileIds(tileIds) {
@@ -36,16 +43,44 @@
     const sum = tileIds.reduce((acc, tid) => acc + (TILES[tid]?.price || 0), 0);
     return Math.max(MISSION_REWARD, Math.round(sum * 0.5));
   }
-  function dealMissions(count) {
-    const pool = MISSIONS.slice();
+  function createClubMissionObj(missionId, roundNum = 1) {
+    const def = MISSIONS.find((m) => m.id === missionId);
+    if (!def) return null;
+    const targetTileIds = missionTileIds(missionId);
+    const isDynamic = targetTileIds.length === 0;
+    return {
+      id: def.id,
+      title: def.title,
+      desc: def.desc,
+      targetTileIds,
+      isDynamic,
+      reward: isDynamic ? MISSION_REWARD : missionRewardFromTileIds(targetTileIds),
+      createdRound: roundNum
+    };
+  }
+  function shuffledMissionIds() {
+    const pool = ALL_MISSION_IDS.slice();
     for (let i = pool.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [pool[i], pool[j]] = [pool[j], pool[i]];
     }
-    return Array.from({ length: count }, (_, i) => {
-      const m = pool[i % pool.length];
-      return { id: m.id, title: m.title, desc: m.desc, done: false, reward: 0, bonusTileIds: [] };
-    });
+    return pool;
+  }
+  function refillClubMissions(g) {
+    if (!g?.clubMissions) return [];
+    const added = [];
+    while (g.clubMissions.active.length < 2 && g.clubMissions.pool.length > 0) {
+      const nextId = g.clubMissions.pool.shift();
+      const obj = createClubMissionObj(nextId, g.round || 1);
+      if (obj) { g.clubMissions.active.push(obj); added.push(obj); }
+    }
+    return added;
+  }
+  function initClubMissions(roundNum = 1) {
+    const cm = { active: [], completed: [], pool: shuffledMissionIds() };
+    const dummy = { clubMissions: cm, round: roundNum };
+    refillClubMissions(dummy);
+    return cm;
   }
   function teamLabel(team) {
     return team === 'A' ? 'দল ক' : (team === 'B' ? 'দল খ' : '');
@@ -125,8 +160,8 @@
     else if (el.waitingModal && !el.waitingModal.classList.contains('hidden')) renderWaitingList();
   }
 
-  const PLAYER_COLORS = ['#c42c33', '#2d73b3', '#268249', '#d4872e'];
-  const PLAYER_BADGES = ['●', '●', '●', '●'];
+  const PLAYER_COLORS = ['#C62828', '#1565C0', '#1B873F', '#D96B00'];
+  const PLAYER_BADGES = ['১', '২', '৩', '৪'];
   const PAWN_SVGS = [
     './assets/ui/pawn-red.svg',
     './assets/ui/pawn-blue.svg',
@@ -593,11 +628,16 @@
     loanStatus: document.getElementById('loan-status'),
     btnLoanBorrow: document.getElementById('btn-loan-borrow'),
     btnLoanRepay: document.getElementById('btn-loan-repay'),
-    missionSection: document.getElementById('mission-section'),
-    missionCover: document.getElementById('mission-cover'),
-    missionCoverName: document.getElementById('mission-cover-name'),
-    btnMissionReveal: document.getElementById('btn-mission-reveal'),
-    missionContent: document.getElementById('mission-content')
+
+    btnClubMissions: document.getElementById('btn-club-missions'),
+    missionBadge: document.getElementById('mission-badge'),
+    btnMenuMissions: document.getElementById('btn-menu-missions'),
+    menuMissionCount: document.getElementById('menu-mission-count'),
+    btnWhereAmI: document.getElementById('btn-where-am-i'),
+    moveBanner: document.getElementById('move-banner'),
+    missionsModal: document.getElementById('missions-modal'),
+    btnCloseMissions: document.getElementById('btn-close-missions'),
+    missionsList: document.getElementById('missions-list')
   };
 
   // --- থিম, শব্দ ও কণ্ঠ টগল ---
@@ -729,6 +769,10 @@
   let propsScrolling = false;
   let propsRenderDeferred = false;
   let propsScrollTimer = null;
+  let highlightedPlayerId = null;
+  let spotlightTileId = null;
+  let spotlightTimer = null;
+  let moveBannerTimer = null;
   let tileRenderCache = {};
   let playerDeskCache = {};
   let playerMobCache = {};
@@ -816,17 +860,35 @@
     if (typeof g.winningTeam !== 'string') g.winningTeam = null;
     if (typeof g.winReason !== 'string') g.winReason = '';
     if (!Array.isArray(g.logs)) g.logs = [];
+    // ক্লাব মিশন (v5.5.0) — পুরনো v5.4.0 গোপন মিশন সেভও নিরাপদভাবে মাইগ্রেট হবে
+    if (!g.clubMissions || typeof g.clubMissions !== 'object') {
+      g.clubMissions = initClubMissions(g.round || 1);
+    } else {
+      const seen = new Set();
+      const validIds = new Set(ALL_MISSION_IDS);
+      g.clubMissions.completed = Array.isArray(g.clubMissions.completed)
+        ? g.clubMissions.completed.filter((c) => c && validIds.has(c.id) && !seen.has(c.id) && seen.add(c.id))
+        : [];
+      g.clubMissions.active = Array.isArray(g.clubMissions.active)
+        ? g.clubMissions.active.filter((a) => a && validIds.has(a.id) && !seen.has(a.id) && seen.add(a.id)).slice(0, 2)
+        : [];
+      g.clubMissions.pool = Array.isArray(g.clubMissions.pool)
+        ? g.clubMissions.pool.filter((id) => validIds.has(id) && !seen.has(id) && seen.add(id))
+        : [];
+      ALL_MISSION_IDS.forEach((id) => { if (!seen.has(id)) g.clubMissions.pool.push(id); });
+      if (g.features.secretMission && g.clubMissions.active.length < 2 && g.clubMissions.pool.length > 0) {
+        refillClubMissions(g);
+      }
+    }
     if (Array.isArray(g.players)) {
       g.players.forEach((p, idx) => {
+        p.color = PLAYER_COLORS[idx] || p.color;
+        p.badge = PLAYER_BADGES[idx] || p.badge;
         if (typeof p.loan !== 'number') p.loan = 0;
         if (typeof p.taxExemptRounds !== 'number' || p.taxExemptRounds < 0) p.taxExemptRounds = 0;
         p.taxExemptFresh = Boolean(p.taxExemptFresh);
         if (!Array.isArray(p.powerCards)) p.powerCards = [];
-        if (!p.mission) p.mission = null;
-        else {
-          if (typeof p.mission.reward !== 'number') p.mission.reward = p.mission.done ? MISSION_REWARD : 0;
-          if (!Array.isArray(p.mission.bonusTileIds)) p.mission.bonusTileIds = [];
-        }
+        if (p.mission) delete p.mission;
         if (g.features.teamMode && !p.team) p.team = idx < 2 ? 'A' : 'B';
         if (!p.stats) p.stats = { rentCollected: 0, rentPaid: 0, jailVisits: 0, propsBought: 0, maxCash: p.cash || STARTING_CASH };
       });
@@ -842,99 +904,105 @@
   function teamNetWorth(team, g = game) {
     return g.players.filter((p) => p.team === team && !p.bankrupt).reduce((sum, p) => sum + calcNetWorth(p.id), 0);
   }
-  function hasMissionDiscount(pIdx, tile) {
-    if (!game?.features?.secretMission || !tile || !isBuyable(tile)) return false;
-    const p = game.players[pIdx];
-    if (!p?.mission || p.mission.done) return false;
-    return missionTileIds(p.mission.id).includes(tile.id);
-  }
-  function effectiveBuyPrice(pIdx, tile) {
-    if (!tile || !isBuyable(tile)) return 0;
-    return hasMissionDiscount(pIdx, tile) ? Math.round(tile.price * 0.8) : tile.price;
-  }
-  function getMissionProgress(p) {
-    if (!p?.mission) return { cur: 0, total: 1, pct: 0, reward: MISSION_REWARD, tileIds: [], isDynamic: false };
-    const m = p.mission;
-    const fixed = missionTileIds(m.id);
+  // ক্লাব মিশন (v5.5.0): সবার জন্য প্রকাশ্য, কোনো ছাড় বা অতিরিক্ত ১.৫× ভাড়া নেই
+  function hasMissionDiscount() { return false; }
+  function effectiveBuyPrice(_pIdx, tile) { return tile && isBuyable(tile) ? tile.price : 0; }
+  function isMissionBoostTile() { return false; }
+  function getClubMissionProgress(p, mission) {
+    if (!p || !mission) return { cur: 0, total: 1, pct: 0, rewardEst: MISSION_REWARD };
+    const fixed = missionTileIds(mission.id);
     if (fixed.length > 0) {
       const ownedCnt = fixed.filter((tid) => game.props[tid]?.owner === p.id).length;
-      const rw = m.done && m.reward > 0 ? m.reward : missionRewardFromTileIds(fixed);
-      return { cur: ownedCnt, total: fixed.length, pct: Math.min(100, Math.round((ownedCnt / fixed.length) * 100)), reward: rw, tileIds: fixed, isDynamic: false };
+      return { cur: ownedCnt, total: fixed.length, pct: Math.min(100, Math.round((ownedCnt / fixed.length) * 100)), rewardEst: missionRewardFromTileIds(fixed) };
     }
-    if (m.id === 'two_groups') {
+    if (mission.id === 'two_groups') {
       const fullGroups = Object.keys(GROUP_COLORS).filter((gr) => ownsFullGroup(p.id, gr));
       const cur = Math.min(2, fullGroups.length);
-      const grpTiles = fullGroups.slice(0, 2).flatMap((gr) => TILES.filter((t) => t.group === gr).map((t) => t.id));
-      const rw = m.done && m.reward > 0 ? m.reward : (grpTiles.length > 0 ? missionRewardFromTileIds(grpTiles) : MISSION_REWARD);
-      return { cur, total: 2, pct: Math.min(100, Math.round((cur / 2) * 100)), reward: rw, tileIds: grpTiles, isDynamic: true };
+      const ids = fullGroups.slice(0, 2).flatMap((gr) => TILES.filter((t) => t.group === gr).map((t) => t.id));
+      return { cur, total: 2, pct: Math.min(100, Math.round((cur / 2) * 100)), rewardEst: ids.length > 0 ? missionRewardFromTileIds(ids) : MISSION_REWARD };
     }
-    if (m.id === 'eight_props') {
+    if (mission.id === 'eight_props') {
       const owned = playerOwnedTiles(p.id).sort((a, b) => a.id - b.id);
       const cur = Math.min(8, owned.length);
-      const pickedIds = owned.slice(0, 8).map((t) => t.id);
-      const rw = m.done && m.reward > 0 ? m.reward : (pickedIds.length > 0 ? missionRewardFromTileIds(pickedIds) : MISSION_REWARD);
-      return { cur, total: 8, pct: Math.min(100, Math.round((cur / 8) * 100)), reward: rw, tileIds: pickedIds, isDynamic: true };
+      const ids = owned.slice(0, 8).map((t) => t.id);
+      return { cur, total: 8, pct: Math.min(100, Math.round((cur / 8) * 100)), rewardEst: ids.length > 0 ? missionRewardFromTileIds(ids) : MISSION_REWARD };
     }
-    if (m.id === 'cash_rich') {
+    if (mission.id === 'cash_rich') {
       const cur = Math.min(20000, Math.max(0, p.cash));
-      return { cur, total: 20000, pct: Math.min(100, Math.round((cur / 20000) * 100)), reward: MISSION_REWARD, tileIds: [], isDynamic: true };
+      return { cur, total: 20000, pct: Math.min(100, Math.round((cur / 20000) * 100)), rewardEst: MISSION_REWARD };
     }
-    return { cur: 0, total: 1, pct: 0, reward: MISSION_REWARD, tileIds: [], isDynamic: true };
+    return { cur: 0, total: 1, pct: 0, rewardEst: MISSION_REWARD };
   }
-  function computeMissionCompletionReward(p) {
-    const fixed = missionTileIds(p.mission.id);
-    if (fixed.length > 0) return { reward: missionRewardFromTileIds(fixed), bonusTileIds: fixed.slice() };
-    if (p.mission.id === 'two_groups') {
-      const fullGroups = Object.keys(GROUP_COLORS).filter((gr) => ownsFullGroup(p.id, gr)).slice(0, 2);
-      const ids = fullGroups.flatMap((gr) => TILES.filter((t) => t.group === gr).map((t) => t.id));
-      return { reward: missionRewardFromTileIds(ids), bonusTileIds: ids };
+  function isClubMissionComplete(p, mission) {
+    if (!p || p.bankrupt || !mission) return false;
+    const fixed = missionTileIds(mission.id);
+    if (fixed.length > 0) return fixed.every((tid) => game.props[tid]?.owner === p.id);
+    if (mission.id === 'two_groups') return Object.keys(GROUP_COLORS).filter((gr) => ownsFullGroup(p.id, gr)).length >= 2;
+    if (mission.id === 'eight_props') return playerOwnedTiles(p.id).length >= 8;
+    if (mission.id === 'cash_rich') return p.cash >= 20000;
+    return false;
+  }
+  function computeClubMissionReward(p, mission) {
+    const fixed = missionTileIds(mission.id);
+    if (fixed.length > 0) return missionRewardFromTileIds(fixed);
+    if (mission.id === 'two_groups') {
+      const ids = Object.keys(GROUP_COLORS).filter((gr) => ownsFullGroup(p.id, gr)).slice(0, 2).flatMap((gr) => TILES.filter((t) => t.group === gr).map((t) => t.id));
+      return missionRewardFromTileIds(ids);
     }
-    if (p.mission.id === 'eight_props') {
+    if (mission.id === 'eight_props') {
       const ids = playerOwnedTiles(p.id).sort((a, b) => a.id - b.id).slice(0, 8).map((t) => t.id);
-      return { reward: missionRewardFromTileIds(ids), bonusTileIds: ids };
+      return missionRewardFromTileIds(ids);
     }
-    return { reward: MISSION_REWARD, bonusTileIds: [] };
+    return MISSION_REWARD;
   }
-  function isMissionBoostTile(tile, propState, g = game) {
-    if (!g?.features?.secretMission || !propState || propState.owner === null) return false;
-    const ownerP = g.players[propState.owner];
-    return Boolean(ownerP?.mission?.done && Array.isArray(ownerP.mission.bonusTileIds) && ownerP.mission.bonusTileIds.includes(tile.id));
-  }
-  function isMissionComplete(p) {
-    if (!p?.mission || p.mission.done) return false;
-    const owned = TILES.filter((t) => isBuyable(t) && game.props[t.id].owner === p.id);
-    const ownedIds = new Set(owned.map((t) => t.id));
-    switch (p.mission.id) {
-      case 'wb_all': return ownedIds.has(1) && ownedIds.has(3) && ownedIds.has(35);
-      case 'two_groups': {
-        const groups = Object.keys(GROUP_COLORS);
-        return groups.filter((gr) => ownsFullGroup(p.id, gr)).length >= 2;
-      }
-      case 'eight_props': return owned.length >= 8;
-      case 'transport_trio': return ownedIds.has(5) && ownedIds.has(23) && ownedIds.has(15);
-      case 'metro_trio': return ownedIds.has(33) && ownedIds.has(34) && ownedIds.has(35);
-      case 'cash_rich': return p.cash >= 20000;
-      default: return false;
-    }
-  }
-  function checkSecretMissions() {
-    if (!game || !game.features?.secretMission || game.winner !== null) return;
-    game.players.forEach((p) => {
-      if (p.bankrupt || !p.mission || p.mission.done) return;
-      if (isMissionComplete(p)) {
-        const { reward, bonusTileIds } = computeMissionCompletionReward(p);
-        p.mission.done = true;
-        p.mission.reward = reward;
-        p.mission.bonusTileIds = bonusTileIds;
-        changeCash(p.id, reward, false);
-        notifyConfetti(65); notifySfx('win');
-        const boostNote = bonusTileIds.length ? ' (মিশন শহরে ১.৫× ভাড়া চালু!)' : '';
-        const msg = `🎯 ${p.name} গোপন মিশন “${p.mission.title}” পূরণ করে ₹${reward.toLocaleString('en-IN')} জিতলেন!${boostNote}`;
+  function checkClubMissions() {
+    if (!game || !game.features?.secretMission || game.winner !== null || !game.clubMissions) return;
+    if (mode === 'online' && role !== 'host') return;
+    const cm = game.clubMissions;
+    if (cm.active.length < 2 && cm.pool.length > 0) {
+      const seeded = refillClubMissions(game);
+      seeded.forEach((nm) => {
+        const msg = `🎯 নতুন ক্লাব মিশন: “${nm.title}” — পুরস্কার ₹${nm.reward.toLocaleString('en-IN')}!`;
         addLog(msg);
-        notifyToast(msg, 3600);
-        notifyVoice(`${p.name} গোপন মিশন পূরণ করে ${reward} টাকা জিতলেন!`);
+        notifyToast(msg, 3200);
+      });
+    }
+    const n = game.players.length;
+    const order = Array.from({ length: n }, (_, i) => (game.turn + i) % n);
+    // এক পাসে সর্বোচ্চ ১টি মিশন সম্পন্ন ও রিফিল (নতুন মিশন পরের চেকে যাচাই হবে)
+    for (let mi = 0; mi < cm.active.length; mi++) {
+      const mission = cm.active[mi];
+      let winner = null;
+      for (const pid of order) {
+        const cand = game.players[pid];
+        if (cand && !cand.bankrupt && isClubMissionComplete(cand, mission)) { winner = cand; break; }
       }
-    });
+      if (!winner) continue;
+      const reward = computeClubMissionReward(winner, mission);
+      cm.active.splice(mi, 1);
+      cm.completed.unshift({
+        id: mission.id,
+        title: mission.title,
+        winnerId: winner.id,
+        winnerName: winner.name,
+        reward,
+        round: game.round
+      });
+      changeCash(winner.id, reward, false);
+      notifyConfetti(70); notifySfx('win');
+      const winMsg = `🏆 ক্লাব মিশন সম্পন্ন! ${winner.name} “${mission.title}” জিতে ₹${reward.toLocaleString('en-IN')} পেলেন!`;
+      addLog(winMsg);
+      notifyToast(winMsg, 3800);
+      notifyVoice(`${winner.name} ক্লাব মিশন ${mission.title} জিতে ${reward} টাকা পেলেন!`);
+      const added = refillClubMissions(game);
+      added.forEach((nm) => {
+        const newMsg = `🎯 নতুন ক্লাব মিশন: “${nm.title}” — পুরস্কার ₹${nm.reward.toLocaleString('en-IN')}!`;
+        addLog(newMsg);
+        notifyToast(newMsg, 3500);
+        notifyVoice(`নতুন ক্লাব মিশন ${nm.title}`);
+      });
+      break;
+    }
   }
 
   function isCityLocked(tile, g = game) {
@@ -1125,7 +1193,7 @@
       return;
     }
     const remSec = Math.max(0, Math.ceil((game.timerEndAt - Date.now()) / 1000));
-    el.timerPill.textContent = `⏱️ ${toBnNum(formatTimer(remSec))}`;
+    el.timerPill.textContent = `${toBnNum(formatTimer(remSec))}`;
     el.timerPill.classList.toggle('urgent', remSec <= 60);
     el.timerPill.classList.remove('hidden');
 
@@ -1338,6 +1406,33 @@
     triggerDiceRollVisual();
     emitEvent('diceRoll', {}, null);
   }
+  function showMoveBanner(pIdx, pName, tileName, isWhere = false, subText = '', ms = 2600) {
+    if (!el.moveBanner || !tileName) return;
+    const isSelf = mode === 'online'
+      ? pIdx === myPeerIdx
+      : (isWhere || (game && game.players[pIdx] && !game.players[pIdx].isBot && pIdx === game.turn));
+    el.moveBanner.innerHTML = '';
+    const mainTxt = isWhere
+      ? `📍 আমি এখন: ${tileName}`
+      : (isSelf ? `তুমি ${tileName}-এ` : `${pName || 'খেলোয়াড়'} ${tileName}-এ`);
+    el.moveBanner.appendChild(document.createTextNode(mainTxt));
+    if (subText) {
+      const sub = document.createElement('span');
+      sub.className = 'move-banner-sub';
+      sub.textContent = subText;
+      el.moveBanner.appendChild(sub);
+    }
+    el.moveBanner.classList.toggle('is-where', isWhere);
+    el.moveBanner.classList.remove('hidden');
+    clearTimeout(moveBannerTimer);
+    moveBannerTimer = trackTimeout(() => el.moveBanner?.classList.add('hidden'), ms);
+  }
+  function notifyMoveBanner(pIdx, tileName) {
+    if (!game) return;
+    const pName = game.players[pIdx]?.name || 'খেলোয়াড়';
+    showMoveBanner(pIdx, pName, tileName, false, '', 2600);
+    emitEvent('moveBanner', { pIdx, pName, tileName }, null);
+  }
   function playEvent(kind, p = {}) {
     if (kind === 'toast' && p.msg) showToast(p.msg, p.ms || 2500);
     else if (kind === 'float' && p.amount) showFloat(p.amount);
@@ -1346,6 +1441,7 @@
     else if (kind === 'confetti') fireConfetti(p.count || 75);
     else if (kind === 'diceRoll') triggerDiceRollVisual();
     else if (kind === 'emoji' && p.emoji) showReactionBurst(p.emoji, p.name || '');
+    else if (kind === 'moveBanner' && p.tileName) showMoveBanner(p.pIdx, p.pName, p.tileName, false, '', 2600);
     else if (kind === 'log' && p.msg && game) {
       if (game.logs[0] !== p.msg) {
         game.logs.unshift(p.msg);
@@ -1389,11 +1485,15 @@
     const mins = Number(timerMinutes) || 0;
     const feats = Object.assign(defaultFeatures(), features || {});
     if (feats.teamMode && playersConfig.length !== 4) feats.teamMode = false;
-    const dealtMissions = feats.secretMission ? dealMissions(playersConfig.length) : [];
+    const clubMissions = initClubMissions(1);
     const startTags = [];
     if (feats.teamMode) startTags.push('টিম মোড (২ বনাম ২)');
     if (feats.quickMode) startTags.push(`দ্রুত ম্যাচ (${toBnNum(QUICK_MODE_ROUNDS)} রাউন্ড)`);
     if (mins > 0) startTags.push(`${toBnNum(mins)} মিনিট টাইমার`);
+    const initLogs = [startTags.length ? `${startTags.join(' · ')} শুরু! সবাই ₹15,000 নিয়ে প্রস্তুত।` : 'খেলা শুরু হয়েছে! সবাই ₹15,000 নিয়ে প্রস্তুত।'];
+    if (feats.secretMission && clubMissions.active.length > 0) {
+      initLogs.unshift(`🎯 ক্লাব মিশন চালু: ${clubMissions.active.map((m) => `“${m.title}” (₹${m.reward.toLocaleString('en-IN')})`).join(' · ')}`);
+    }
     return {
       players: playersConfig.map((p, i) => ({
         id: i, name: p.name, isBot: !!p.isBot,
@@ -1401,12 +1501,12 @@
         team: feats.teamMode ? (i < 2 ? 'A' : 'B') : null,
         cash: STARTING_CASH, pos: 0, loan: 0, taxExemptRounds: 0, taxExemptFresh: false,
         powerCards: feats.powerCards ? dealPowerCards() : [],
-        mission: feats.secretMission ? dealtMissions[i] : null,
         inJail: false, jailTurns: 0, jailCards: 0, bankrupt: false,
         stats: { rentCollected: 0, rentPaid: 0, jailVisits: 0, propsBought: 0, maxCash: STARTING_CASH }
       })),
       props,
       features: feats,
+      clubMissions,
       round: 1,
       turnsCompletedInRound: [],
       pujoOffer: null,
@@ -1435,7 +1535,7 @@
       winningTeam: null,
       winReason: '',
       winner: null,
-      logs: [startTags.length ? `${startTags.join(' · ')} শুরু! সবাই ₹15,000 নিয়ে প্রস্তুত।` : 'খেলা শুরু হয়েছে! সবাই ₹15,000 নিয়ে প্রস্তুত।']
+      logs: initLogs
     };
   }
 
@@ -1482,7 +1582,6 @@
       const cnt = TILES.filter((t) => t.type === 'utility' && game.props[t.id].owner === owner).length;
       rent = Math.round(diceSum * (cnt >= 2 ? 120 : 60) * upgradeRentMultiplier(tile, propState.houses || 0));
     }
-    if (rent > 0 && isMissionBoostTile(tile, propState)) rent = Math.round(rent * 1.5);
     if (rent > 0 && isTilePujo(tile)) rent *= 2;
     return rent;
   }
@@ -1905,6 +2004,7 @@
       await wait(140);
     }
 
+    notifyMoveBanner(p.id, TILES[p.pos]?.name || '');
     await resolveTile(p.id, sum);
     // শুরু পার হওয়ার সময় ঋণের সুদ বাকি থাকলে এখানে ক্লাব নিলাম সহ নিষ্পত্তি করুন
     if (game.pendingLoanInterest > 0) {
@@ -2046,24 +2146,20 @@
         game.pendingRent = {
           payerId: pIdx, ownerId: st.owner, tileId: tile.id,
           baseRent: rent, finalRent: rent, bargained: false,
-          duelText: '', pujoApplied: isTilePujo(tile),
-          missionBoostApplied: isMissionBoostTile(tile, st)
+          duelText: '', pujoApplied: isTilePujo(tile)
         };
         game.phase = 'rent';
         return;
       }
-      executeRentPayment(pIdx, st.owner, tile, rent, isTilePujo(tile), isMissionBoostTile(tile, st));
+      executeRentPayment(pIdx, st.owner, tile, rent, isTilePujo(tile));
       game.phase = 'end';
     }
   }
 
-  function executeRentPayment(payerId, ownerId, tile, rent, pujoApplied = false, missionBoostApplied = false) {
+  function executeRentPayment(payerId, ownerId, tile, rent, pujoApplied = false) {
     const p = game.players[payerId];
     const ownerP = game.players[ownerId];
-    const tags = [];
-    if (missionBoostApplied) tags.push('🎯 মিশন ১.৫×');
-    if (pujoApplied) tags.push('🪔 পুজো ২×');
-    const tagStr = tags.length ? ` (${tags.join(' · ')})` : '';
+    const tagStr = pujoApplied ? ' (🪔 পুজো ২×)' : '';
     notifySfx('pay'); haptic(40);
     const paidNow = requireMandatoryPayment({
       debtorId: payerId, creditorId: ownerId, amount: rent,
@@ -2278,6 +2374,7 @@
         chargeLoanInterestIfNeeded(pIdx);
       }
       p.pos = card.target; game.phase = 'end';
+      notifyMoveBanner(pIdx, TILES[p.pos]?.name || '');
       resolveTile(pIdx, game.dice[0] + game.dice[1]).then(() => {
         if (game.pendingLoanInterest > 0) {
           const lAmt = game.pendingLoanInterest; game.pendingLoanInterest = 0;
@@ -2289,6 +2386,7 @@
       return;
     } else if (card.type === 'step') {
       p.pos = (p.pos + card.delta + TILES.length) % TILES.length; game.phase = 'end';
+      notifyMoveBanner(pIdx, TILES[p.pos]?.name || '');
       resolveTile(pIdx, game.dice[0] + game.dice[1]).then(() => {
         if (game.debtQueue && game.debtQueue.length > 0 && game.phase !== 'auction' && game.phase !== 'clubSell') { processDebtQueue(); return; }
         syncAll(); maybeBotAct();
@@ -2440,8 +2538,7 @@
     el.buyModal.classList.add('hidden');
     game.pendingTileId = null;
 
-    const discounted = hasMissionDiscount(p.id, tile);
-    const buyPrice = effectiveBuyPrice(p.id, tile);
+    const buyPrice = tile.price;
     if (buy && p.cash >= buyPrice) {
       game.props[tile.id].owner = p.id;
       p.stats.propsBought += 1;
@@ -2449,9 +2546,8 @@
       notifySfx('buy'); haptic([25, 25, 35]);
       notifyVoice(`${p.name} ${tile.name} কিনে নিলেন!`);
       if (tile.group === 'royal') notifyConfetti(55);
-      const discNote = discounted ? ` (২০% মিশন ছাড়! আসল ₹${tile.price})` : '';
-      addLog(`🏡 ${p.name} ₹${buyPrice} দিয়ে ${tile.name} কিনে নিলেন${discNote}!`);
-      notifyToast(`${tile.name} কেনা হয়েছে${discounted ? ' (২০% ছাড়!)' : ''}!`);
+      addLog(`🏡 ${p.name} ₹${buyPrice} দিয়ে ${tile.name} কিনে নিলেন!`);
+      notifyToast(`${tile.name} কেনা হয়েছে!`);
       if (!maybeStartGiftPhase(p.id, 'buy', tile.id)) game.phase = 'end';
       syncAll(); maybeBotAct();
     } else {
@@ -2961,17 +3057,12 @@
   function showBuyModal(tile) {
     const color = tile.group ? GROUP_COLORS[tile.group].hex : '#7b1b22';
     const buyerIdx = mode === 'online' ? myPeerIdx : game.turn;
-    const discounted = hasMissionDiscount(buyerIdx, tile);
-    const buyPrice = effectiveBuyPrice(buyerIdx, tile);
     el.buyArt.src = tileImgPath(tile);
     el.buyRibbon.style.borderBottomColor = color;
     el.buyHeader.textContent = tile.name; el.buyState.textContent = tile.state;
-    el.btnBuyYes.disabled = game.players[buyerIdx].cash < buyPrice;
-    el.btnBuyYes.textContent = discounted ? `কিনে নিন (₹${buyPrice.toLocaleString('en-IN')})` : 'কিনে নিন';
-    const priceBanner = discounted
-      ? `<div style="margin-bottom:4px">দাম: <span class="gift-cost-strike">₹${tile.price.toLocaleString('en-IN')}</span><strong>₹${buyPrice.toLocaleString('en-IN')}</strong><span class="buy-disc-badge">🎯 ২০% মিশন ছাড়</span></div>`
-      : `<div style="margin-bottom:4px">দাম: <strong>₹${tile.price.toLocaleString('en-IN')}</strong></div>`;
-    el.buyDetails.innerHTML = `${priceBanner}${rentTableHTML(tile)}`;
+    el.btnBuyYes.disabled = game.players[buyerIdx].cash < tile.price;
+    el.btnBuyYes.textContent = 'কিনে নিন';
+    el.buyDetails.innerHTML = `<div style="margin-bottom:4px">দাম: <strong>₹${tile.price.toLocaleString('en-IN')}</strong></div>${rentTableHTML(tile)}`;
     el.buyModal.classList.remove('hidden');
   }
   function openInspectSheet(tile) {
@@ -2987,7 +3078,6 @@
       if (isTileBandh(tile)) statuses.push('<strong style="color:#c62828">🚫 বন্ধ (ভাড়া ₹0)</strong>');
       else if (isCityLocked(tile)) statuses.push(`<strong style="color:#37474f">🔒 লক (${toBnNum(game.lockedCities[tile.id])} রা. ভাড়া ₹0)</strong>`);
       else if (isTilePujo(tile)) statuses.push('<strong style="color:#d96200">🪔 পুজো অফার (২× ভাড়া)</strong>');
-      if (isMissionBoostTile(tile, pr)) statuses.push('<strong style="color:#0d47a1">🎯 মিশন বোনাস (১.৫× ভাড়া)</strong>');
       if (isOwnerJailFrozen(pr)) statuses.push('<strong>⛓️ মালিক জেলে — ভাড়া বন্ধ</strong>');
       extra = `<div style="margin-top:6px;padding-top:6px;border-top:1px dashed #d5c197">মালিক: <strong>${pr.owner === null ? 'মালিকবিহীন' : `${game.players[pr.owner].name}${pr.mortgaged ? ' (বন্ধককৃত)' : ''}`}</strong>${statuses.length ? `<div style="margin-top:3px">${statuses.join(' · ')}</div>` : ''}</div>`;
     }
@@ -3001,15 +3091,14 @@
   function currentRentBadgeText(tile, pr) {
     if (pr.mortgaged) return '₹0';
     if (isTileBandh(tile) || isCityLocked(tile) || isOwnerJailFrozen(pr)) return '₹0';
-    let mult = isMissionBoostTile(tile, pr) ? 1.5 : 1;
-    if (isTilePujo(tile)) mult *= 2;
+    const mult = isTilePujo(tile) ? 2 : 1;
     if (tile.type === 'utility') {
       const cnt = TILES.filter((t) => t.type === 'utility' && game.props[t.id].owner === pr.owner).length || 1;
       const baseM = Math.round((cnt >= 2 ? 120 : 60) * upgradeRentMultiplier(tile, pr.houses || 0) * mult);
       return `×${toBnNum(baseM)}`;
     }
     const r = Math.round(estimateLevelRent(tile, pr.owner, pr.houses || 0) * mult);
-    return `${isMissionBoostTile(tile, pr) ? '🎯' : ''}₹${r.toLocaleString('en-IN')}`;
+    return `₹${r.toLocaleString('en-IN')}`;
   }
   function renderPropAccordionHTML(tile, pr, pIdx) {
     const color = tile.group ? GROUP_COLORS[tile.group].hex : '#5b3b29';
@@ -3151,8 +3240,8 @@
 
     el.clubPot.textContent = `₹${toBnNum(game.clubPot.toLocaleString('en-IN'))}`;
     el.roundPill.textContent = game.features?.quickMode
-      ? `রাউন্ড ${toBnNum(game.round)}/${toBnNum(QUICK_MODE_ROUNDS)}`
-      : `রাউন্ড ${toBnNum(game.round)}`;
+      ? `রা. ${toBnNum(game.round)}/${toBnNum(QUICK_MODE_ROUNDS)}`
+      : `রা. ${toBnNum(game.round)}`;
     el.roundPill.classList.remove('hidden');
 
     // সেন্টার ফিচার্ড প্রপার্টি পোস্টকার্ড (ডিফ ক্যাশ সহ!)
@@ -3219,7 +3308,15 @@
     el.mJailCard.classList.toggle('hidden', cur.jailCards <= 0);
 
     el.btnPowerCards.classList.toggle('hidden', !game.features?.powerCards);
-    el.btnExtraPanel.classList.toggle('hidden', !(game.features?.mahajonLoan || game.features?.secretMission));
+    el.btnExtraPanel.classList.toggle('hidden', !game.features?.mahajonLoan);
+    const activeMissionCount = game.features?.secretMission ? (game.clubMissions?.active?.length || 0) : 0;
+    el.btnClubMissions?.classList.toggle('hidden', !game.features?.secretMission);
+    el.btnMenuMissions?.classList.toggle('hidden', !game.features?.secretMission);
+    if (el.missionBadge) {
+      el.missionBadge.textContent = toBnNum(activeMissionCount);
+      el.missionBadge.classList.toggle('hidden', activeMissionCount === 0);
+    }
+    if (el.menuMissionCount) el.menuMissionCount.textContent = toBnNum(activeMissionCount);
     const myCardHolder = game.players[mode === 'online' ? myPeerIdx : game.turn];
     const pCardCount = (myCardHolder?.powerCards || []).length;
     el.powerBadge.textContent = toBnNum(pCardCount);
@@ -3400,29 +3497,44 @@
     }
 
     // ডিফ ক্যাশিং: শুধু পরিবর্তিত টাইল, প্লেয়ার কার্ড ও লগ পুনরায় আপডেট হবে
+    if (highlightedPlayerId !== null && (!game.players[highlightedPlayerId] || game.players[highlightedPlayerId].bankrupt)) {
+      highlightedPlayerId = null;
+    }
+    const hlId = (highlightedPlayerId !== null && game.players[highlightedPlayerId]) ? highlightedPlayerId : null;
+    const hlColor = hlId !== null ? game.players[hlId].color : '';
+    el.board.classList.toggle('hl-mode', hlId !== null);
     const tokensByTile = {};
     game.players.forEach((p) => {
       if (p.bankrupt) return;
-      (tokensByTile[p.pos] || (tokensByTile[p.pos] = [])).push(`${p.id}:${p.id === game.turn && game.winner === null ? 1 : 0}`);
+      (tokensByTile[p.pos] || (tokensByTile[p.pos] = [])).push(`${p.id}:${p.id === game.turn && game.winner === null ? 1 : 0}:${p.id === hlId ? 1 : 0}`);
     });
 
     TILES.forEach((tile) => {
       const pr = isBuyable(tile) ? game.props[tile.id] : null;
       const isAct = cur.pos === tile.id && !cur.bankrupt;
+      const isSpot = spotlightTileId === tile.id;
+      const hasHlTok = hlId !== null && game.players[hlId] && !game.players[hlId].bankrupt && game.players[hlId].pos === tile.id;
+      const isHlOwn = hlId !== null && Boolean(pr && pr.owner === hlId);
+      const isTileHl = isHlOwn || hasHlTok;
+      const isTileDim = hlId !== null && !isTileHl && !isSpot;
       const bandhOn = isTileBandh(tile);
       const lockedOn = isCityLocked(tile);
       const pujoOn = isTilePujo(tile) && !bandhOn && !lockedOn;
       const jFrozen = pr ? isOwnerJailFrozen(pr) : false;
-      const mBoost = pr ? isMissionBoostTile(tile, pr) : false;
       const tokArr = tokensByTile[tile.id] || [];
       const tokSig = tokArr.join(',');
-      const sig = `${isAct?1:0}|${bandhOn?1:0}|${lockedOn?1:0}|${pujoOn?1:0}|${jFrozen?1:0}|${mBoost?1:0}|${pr ? `${pr.owner}:${pr.mortgaged?1:0}:${pr.houses}` : 'n'}|${tokSig}`;
+      const sig = `${isAct?1:0}|${isSpot?1:0}|${isTileHl?1:0}|${isTileDim?1:0}|${hlColor}|${bandhOn?1:0}|${lockedOn?1:0}|${pujoOn?1:0}|${jFrozen?1:0}|${pr ? `${pr.owner}:${pr.mortgaged?1:0}:${pr.houses}` : 'n'}|${tokSig}`;
       if (tileRenderCache[tile.id] === sig) return;
       tileRenderCache[tile.id] = sig;
 
       const cell = document.getElementById(`tile-${tile.id}`), slot = document.getElementById(`tokens-${tile.id}`);
       if (!cell || !slot) return;
       cell.classList.toggle('active-tile', isAct);
+      cell.classList.toggle('loc-spotlight', isSpot);
+      cell.classList.toggle('tile-hl', isTileHl);
+      cell.classList.toggle('tile-dim', isTileDim);
+      if (isTileHl && hlColor) cell.style.setProperty('--hl-color', hlColor);
+      else cell.style.removeProperty('--hl-color');
       cell.classList.toggle('bandh-active', bandhOn);
       cell.classList.toggle('city-locked', lockedOn);
       cell.classList.toggle('pujo-active', pujoOn);
@@ -3444,7 +3556,7 @@
           const ob = document.createElement('span');
           ob.className = 'owner-badge';
           ob.title = ownerP.name;
-          ob.innerHTML = `<img src="${PAWN_SVGS[ownerP.id] || PAWN_SVGS[0]}" alt="" />`;
+          ob.textContent = toBnNum(ownerP.id + 1);
           cell.appendChild(ob);
           if (ownerBar) ownerBar.style.background = ownerP.color;
         } else if (ownerBar) {
@@ -3469,21 +3581,24 @@
         const b = document.createElement('span'); b.className = 'tile-status-badge lock'; b.textContent = '🔒লক'; cell.appendChild(b);
       } else if (pujoOn) {
         const b = document.createElement('span'); b.className = 'tile-status-badge pujo'; b.textContent = '🪔২×'; cell.appendChild(b);
-      } else if (mBoost) {
-        const b = document.createElement('span'); b.className = 'tile-status-badge pujo'; b.textContent = '🎯১.৫'; cell.appendChild(b);
       } else if (jFrozen) {
         const b = document.createElement('span'); b.className = 'tile-status-badge jfreeze'; b.textContent = '⛓️'; cell.appendChild(b);
       }
 
       slot.innerHTML = '';
       tokArr.forEach((entry) => {
-        const [pidStr, isTurnStr] = entry.split(':');
+        const [pidStr, isTurnStr, isHlStr] = entry.split(':');
         const pid = Number(pidStr);
         const pl = game.players[pid];
         if (!pl) return;
         const tok = document.createElement('div');
-        tok.className = `token ${isTurnStr === '1' ? 'is-turn' : ''}`;
-        tok.innerHTML = `<img src="${PAWN_SVGS[pid] || PAWN_SVGS[0]}" alt="${pl.name}" />`;
+        tok.className = `token ${isTurnStr === '1' ? 'is-turn' : ''} ${isHlStr === '1' ? 'tok-hl' : ''}`;
+        tok.style.setProperty('--tok-color', pl.color);
+        tok.title = pl.name;
+        const pinNum = document.createElement('span');
+        pinNum.className = 'pin-num';
+        pinNum.textContent = toBnNum(pid + 1);
+        tok.appendChild(pinNum);
         slot.appendChild(tok);
       });
       slot.classList.toggle('crowded', tokArr.length >= 3);
@@ -3499,36 +3614,43 @@
       const flash = p.cash > prev ? 'flash-plus' : (p.cash < prev ? 'flash-minus' : '');
       lastCash[p.id] = p.cash;
       const isAct = p.id === game.turn && !p.bankrupt;
+      const isHl = hlId === p.id;
       const exempt = p.taxExemptRounds || 0;
 
-      const dSig = `${p.name}|${p.cash}|${ownedCount}|${locName}|${isAct?1:0}|${p.bankrupt?1:0}|${p.loan||0}|${exempt}|${p.inJail?1:0}|${p.jailCards||0}|${p.team||''}|${flash}`;
+      const dSig = `${p.name}|${p.cash}|${ownedCount}|${locName}|${isAct?1:0}|${isHl?1:0}|${p.bankrupt?1:0}|${p.loan||0}|${exempt}|${p.inJail?1:0}|${p.jailCards||0}|${p.team||''}|${flash}`;
       if (playerDeskCache[p.id] !== dSig) {
         playerDeskCache[p.id] = dSig;
         let card = document.getElementById(`pdesk-${p.id}`);
         if (!card) { card = document.createElement('div'); card.id = `pdesk-${p.id}`; el.playersPanel.appendChild(card); }
-        card.className = `player-card ${isAct ? 'active' : ''} ${p.bankrupt ? 'bankrupt' : ''}`;
+        card.dataset.pid = String(p.id);
+        card.style.setProperty('--p-color', p.color);
+        card.className = `player-card ${isAct ? 'active' : ''} ${isHl ? 'is-highlighted' : ''} ${p.bankrupt ? 'bankrupt' : ''}`;
         const tTag = game.features?.teamMode && p.team ? `<span class="team-pill team-${p.team}">${teamLabel(p.team)}</span>` : '';
         const loanTag = game.features?.mahajonLoan && p.loan > 0 ? `<span class="pc-tag loan">ঋণ ₹${p.loan}</span>` : '';
         const exTag = exempt > 0 ? `<span class="pc-tag exempt">কর ছাড়: ${toBnNum(exempt)} রা.</span>` : '';
-        card.innerHTML = `<div class="pc-top"><span class="p-pawn-pill" style="background:#fff"><img src="${PAWN_SVGS[p.id]}" style="width:18px;height:18px" alt="" /></span><span class="pc-name">${escHtml(p.name)}${tTag}</span><span class="pc-cash ${flash}">₹${toBnNum(p.cash.toLocaleString('en-IN'))}</span></div>
+        card.innerHTML = `<div class="pc-top"><span class="p-pawn-pill" style="background:${p.color};color:#fff;font-weight:800">${toBnNum(p.id + 1)}</span><span class="pc-name">${escHtml(p.name)}${tTag}</span><span class="pc-cash ${flash}">₹${toBnNum(p.cash.toLocaleString('en-IN'))}</span></div>
           <div class="pc-meta"><span class="pc-tag">${locName}</span><span class="pc-tag">শহর: ${toBnNum(ownedCount)}</span>${loanTag}${exTag}${p.inJail ? '<span class="pc-tag jail">জেলে</span>' : ''}${p.jailCards > 0 ? `<span class="pc-tag">মুক্তি: ${toBnNum(p.jailCards)}</span>` : ''}</div>`;
       }
 
-      const mSig = `${p.name}|${p.cash}|${isAct?1:0}|${p.bankrupt?1:0}|${p.inJail?1:0}|${exempt}|${p.team||''}|${flash}`;
+      const mSig = `${p.name}|${p.cash}|${ownedCount}|${isAct?1:0}|${isHl?1:0}|${p.bankrupt?1:0}|${p.inJail?1:0}|${exempt}|${p.team||''}|${flash}`;
       if (playerMobCache[p.id] !== mSig) {
         playerMobCache[p.id] = mSig;
         let chip = document.getElementById(`pmob-${p.id}`);
         if (!chip) { chip = document.createElement('div'); chip.id = `pmob-${p.id}`; el.mobilePlayersStrip.appendChild(chip); }
-        chip.className = `r-pcard pc-${p.id} ${isAct ? 'active' : ''} ${p.bankrupt ? 'bankrupt' : ''}`;
+        chip.dataset.pid = String(p.id);
+        chip.setAttribute('role', 'button');
+        chip.setAttribute('aria-pressed', isHl ? 'true' : 'false');
+        chip.className = `r-pcard pc-${p.id} ${isAct ? 'active' : ''} ${isHl ? 'is-highlighted' : ''} ${p.bankrupt ? 'bankrupt' : ''}`;
         const crownHtml = isAct
           ? `<img src="./assets/ui/crown.svg" class="r-crown-top" alt="" /><span class="r-crown-corner"><img src="./assets/ui/crown.svg" alt="" /></span>`
           : '';
+        const hlPillHtml = isHl && !isAct ? `<span class="r-hl-pill">হাইলাইট</span>` : '';
         const turnPillHtml = isAct ? `<span class="r-turn-pill">চলতি দান</span>` : '';
-        const subMini = p.inJail ? '<div class="r-meta-mini">জেলে</div>' : (exempt > 0 ? `<div class="r-meta-mini">কর ছাড় ${toBnNum(exempt)}</div>` : (game.features?.teamMode && p.team ? `<div class="r-meta-mini">${teamLabel(p.team)}</div>` : ''));
+        const subMini = p.inJail ? '<div class="r-meta-mini">জেলে</div>' : (exempt > 0 ? `<div class="r-meta-mini">কর ছাড় ${toBnNum(exempt)}</div>` : (game.features?.teamMode && p.team ? `<div class="r-meta-mini">${teamLabel(p.team)}</div>` : `<div class="r-meta-mini">${toBnNum(ownedCount)} ঘর</div>`));
         chip.innerHTML = `
-          ${crownHtml}
+          ${crownHtml}${hlPillHtml}
           <div class="r-medallion"><img src="${PAWN_SVGS[p.id]}" alt="${escHtml(p.name)}" /></div>
-          <div class="r-pname">${escHtml(p.name)}</div>
+          <div class="r-pname">${toBnNum(p.id + 1)}. ${escHtml(p.name)}</div>
           <div class="r-pcash ${flash}">₹${toBnNum(p.cash.toLocaleString('en-IN'))}</div>
           ${subMini}
           ${turnPillHtml}
@@ -3536,8 +3658,9 @@
       }
     });
 
-    // প্রপার্টি শিট খোলা থাকলে স্ক্রল না চলার সময় আপডেট করুন
+    // প্রপার্টি বা ক্লাব মিশন শিট খোলা থাকলে আপডেট করুন
     if (el.propsModal && !el.propsModal.classList.contains('hidden')) renderPropsModal(false);
+    if (el.missionsModal && !el.missionsModal.classList.contains('hidden')) renderClubMissionsModal();
 
     renderLogsOnly();
 
@@ -3565,10 +3688,7 @@
         if (p.id === guestIdx) return p;
         return Object.assign({}, p, {
           powerCards: [],
-          powerCardCount: Array.isArray(p.powerCards) ? p.powerCards.length : 0,
-          mission: p.mission && p.mission.done
-            ? { id: p.mission.id, title: p.mission.title, done: true, reward: p.mission.reward || MISSION_REWARD, bonusTileIds: p.mission.bonusTileIds || [] }
-            : null
+          powerCardCount: Array.isArray(p.powerCards) ? p.powerCards.length : 0
         });
       })
     });
@@ -3600,7 +3720,7 @@
     } catch (_) {}
   }
   function syncAll(quiet = false) {
-    if (!quiet) checkSecretMissions();
+    if (!quiet) checkClubMissions();
     saveLocalGame();
     if (mode === 'online' && role === 'host') {
       hostStateSeq += 1;
@@ -3921,6 +4041,7 @@
   }
   function launchLocalMatch() {
     manualLeave = false;
+    highlightedPlayerId = null; spotlightTileId = null;
     cleanupPeer(); clearLocalSave(); resetRenderCaches();
     mode = 'local'; role = 'host'; myPeerIdx = 0; el.onlineBadge.classList.add('hidden');
     const nameInputs = el.playerSetupList.querySelectorAll('.p-name-in');
@@ -3944,10 +4065,12 @@
       const saved = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
       if (!saved || !saved.game) return;
       manualLeave = false;
+      highlightedPlayerId = null; spotlightTileId = null;
       cleanupPeer(); resetRenderCaches(); mode = 'local'; role = 'host'; myPeerIdx = 0;
       game = normalizeGameState(saved.game); pendingCard = saved.pendingCard || null;
       if (saved.timerRemainingSec > 0) game.timerEndAt = Date.now() + saved.timerRemainingSec * 1000;
       el.playersPanel.innerHTML = ''; el.mobilePlayersStrip.innerHTML = '';
+      saveLocalGame();
       showScreen('game'); startMatchTimer(); render();
       if (game.phase === 'auction') maybeAuctionBot();
       else if (game.debtQueue && game.debtQueue.length > 0 && game.phase !== 'clubSell') processDebtQueue();
@@ -3968,13 +4091,17 @@
     if (el.reactionLayer) el.reactionLayer.innerHTML = '';
     resetRenderCaches();
     propsActiveTab = 'all'; expandedPropId = null; propsScrolling = false; propsRenderDeferred = false;
+    highlightedPlayerId = null; spotlightTileId = null;
+    clearTimeout(spotlightTimer); spotlightTimer = null;
+    clearTimeout(moveBannerTimer); moveBannerTimer = null;
     clearTimeout(propsScrollTimer); propsScrollTimer = null;
+    el.moveBanner?.classList.add('hidden');
     if (el.playersPanel) el.playersPanel.innerHTML = '';
     if (el.mobilePlayersStrip) el.mobilePlayersStrip.innerHTML = '';
     game = null; pendingCard = null;
     el.roundPill.classList.add('hidden');
     el.timerPill.classList.add('hidden');
-    ['waitingModal', 'buyModal', 'premoveModal', 'rentModal', 'lotteryModal', 'powerModal', 'bankModal', 'giftModal', 'sellPickerModal', 'clubSellModal', 'auctionModal', 'tradeModal', 'tradeOfferModal', 'inspectModal', 'cardModal', 'propsModal', 'newsModal', 'lbModal', 'winnerModal'].forEach((k) => el[k]?.classList.add('hidden'));
+    ['waitingModal', 'buyModal', 'premoveModal', 'rentModal', 'lotteryModal', 'powerModal', 'bankModal', 'missionsModal', 'giftModal', 'sellPickerModal', 'clubSellModal', 'auctionModal', 'tradeModal', 'tradeOfferModal', 'inspectModal', 'cardModal', 'propsModal', 'newsModal', 'lbModal', 'winnerModal'].forEach((k) => el[k]?.classList.add('hidden'));
     closeTopMenu();
     refreshResumeBtn();
     showScreen('lobby');
@@ -4098,6 +4225,101 @@
     else hostGiftSkip(game.pendingGift.pIdx);
   });
 
+  function renderClubMissionsModal() {
+    if (!game || !el.missionsList) return;
+    const cm = game.clubMissions || { active: [], completed: [], pool: [] };
+    const parts = [];
+    if (cm.active.length === 0) {
+      parts.push('<div class="cm-empty-pool">সব ক্লাব মিশন শেষ! আর কোনো নতুন মিশন আসবে না।</div>');
+    } else {
+      cm.active.forEach((m) => {
+        const playersHtml = game.players.filter((p) => !p.bankrupt).map((p) => {
+          const prog = getClubMissionProgress(p, m);
+          const frac = m.id === 'cash_rich'
+            ? `${toBnNum(Math.round(prog.cur / 1000))}k/${toBnNum(20)}k`
+            : `${toBnNum(prog.cur)}/${toBnNum(prog.total)}`;
+          return `<div class="cm-p-row">
+            <span class="cm-dot" style="background:${p.color}">${toBnNum(p.id + 1)}</span>
+            <span class="cm-p-name">${escHtml(p.name)}</span>
+            <div class="cm-p-bar"><div class="cm-p-fill" style="background:${p.color};transform:scaleX(${(prog.pct / 100).toFixed(3)})"></div></div>
+            <span class="cm-p-frac">${frac}</span>
+          </div>`;
+        }).join('');
+        const rwLabel = m.isDynamic && m.id !== 'cash_rich'
+          ? `পুরস্কার: ৫০% (≥₹৩,০০০)`
+          : `পুরস্কার: ₹${toBnNum((m.reward || MISSION_REWARD).toLocaleString('en-IN'))}`;
+        parts.push(`<div class="club-m-card">
+          <div class="cm-head">
+            <div class="cm-title">🎯 ${escHtml(m.title)}</div>
+            <span class="cm-reward">${rwLabel}</span>
+          </div>
+          <div class="cm-desc">${escHtml(m.desc)}</div>
+          <div class="cm-players">${playersHtml}</div>
+        </div>`);
+      });
+    }
+    if (cm.pool.length === 0 && cm.active.length > 0) {
+      parts.push('<div class="cm-empty-pool">রিজার্ভের সব মিশন চালু হয়ে গেছে — এগুলো শেষ হলেই সব মিশন সম্পন্ন!</div>');
+    } else if (cm.pool.length > 0) {
+      parts.push(`<div class="state-group-head"><span>⏳ পরবর্তী মিশন বাকি</span><span>${toBnNum(cm.pool.length)}টি</span></div>`);
+    }
+    if (cm.completed.length > 0) {
+      parts.push(`<div class="state-group-head"><span>🏆 সম্পন্ন মিশন</span><span>${toBnNum(cm.completed.length)}টি</span></div>`);
+      cm.completed.forEach((c) => {
+        parts.push(`<div class="cm-done-row">
+          <span>✅ <strong>${escHtml(c.title)}</strong> — ${escHtml(c.winnerName)} (রা. ${toBnNum(c.round)})</span>
+          <strong>₹${toBnNum(c.reward.toLocaleString('en-IN'))}</strong>
+        </div>`);
+      });
+    }
+    el.missionsList.innerHTML = parts.join('');
+  }
+  const openClubMissions = () => {
+    if (!game) return;
+    closeTopMenu();
+    renderClubMissionsModal();
+    el.missionsModal?.classList.remove('hidden');
+  };
+  el.btnClubMissions?.addEventListener('click', openClubMissions);
+  el.btnMenuMissions?.addEventListener('click', openClubMissions);
+  el.btnCloseMissions?.addEventListener('click', () => el.missionsModal?.classList.add('hidden'));
+
+  // প্লেয়ার কার্ডে ট্যাপ করে টোকেন ও সব প্রপার্টি হাইলাইট (আবার ট্যাপে বন্ধ)
+  const handlePlayerCardTap = (e) => {
+    if (!game) return;
+    const card = e.target.closest('[data-pid]');
+    if (!card) return;
+    const pid = Number(card.dataset.pid);
+    if (!Number.isInteger(pid) || pid < 0 || pid >= game.players.length) return;
+    if (game.players[pid].bankrupt) { showToast('এই খেলোয়াড় দেউলিয়া হয়ে গেছেন।', 1800); return; }
+    highlightedPlayerId = highlightedPlayerId === pid ? null : pid;
+    render();
+  };
+  el.mobilePlayersStrip?.addEventListener('click', handlePlayerCardTap);
+  el.playersPanel?.addEventListener('click', handlePlayerCardTap);
+
+  // "আমি কোথায়" বাটন
+  el.btnWhereAmI?.addEventListener('click', () => {
+    if (!game) return;
+    const myIdx = mode === 'online' ? myPeerIdx : game.turn;
+    const me = game.players[myIdx];
+    if (!me) return;
+    const tile = TILES[me.pos];
+    if (!tile) return;
+    highlightedPlayerId = myIdx;
+    spotlightTileId = tile.id;
+    clearTimeout(spotlightTimer);
+    spotlightTimer = trackTimeout(() => { spotlightTileId = null; if (game) render(); }, 3200);
+    let sub = tile.state || '';
+    if (isBuyable(tile)) {
+      const pr = game.props[tile.id];
+      sub = pr.owner === null ? 'মালিকবিহীন' : (pr.owner === myIdx ? 'আপনার প্রপার্টি' : `মালিক: ${game.players[pr.owner]?.name || ''}`);
+    }
+    showMoveBanner(myIdx, me.name, tile.name, true, sub, 3200);
+    render();
+  });
+  el.moveBanner?.addEventListener('click', () => el.moveBanner.classList.add('hidden'));
+
   function renderBankModal() {
     if (!game) return;
     const pIdx = mode === 'online' ? myPeerIdx : game.turn;
@@ -4111,43 +4333,9 @@
       el.btnLoanBorrow.disabled = p.loan > 0 || pIdx !== game.turn || game.winner !== null;
       el.btnLoanRepay.disabled = p.loan <= 0 || p.cash < LOAN_AMOUNT || pIdx !== game.turn || game.winner !== null;
     }
-    el.missionSection.classList.toggle('hidden', !game.features?.secretMission);
-    if (game.features?.secretMission && p.mission) {
-      const m = p.mission;
-      const prog = getMissionProgress(p);
-      const curTxt = m.id === 'cash_rich' ? `₹${toBnNum(prog.cur.toLocaleString('en-IN'))}` : toBnNum(prog.cur);
-      const totTxt = m.id === 'cash_rich' ? `₹${toBnNum(prog.total.toLocaleString('en-IN'))}` : toBnNum(prog.total);
-      const rwLabel = m.done ? 'অর্জিত পুরস্কার' : (prog.isDynamic ? 'আনুমানিক পুরস্কার' : 'পুরস্কার');
-      const badges = [];
-      if (!m.done && !prog.isDynamic) badges.push('<span class="m-badge">🎯 ২০% কেনাকাটায় ছাড়</span>');
-      if (m.done && Array.isArray(m.bonusTileIds) && m.bonusTileIds.length > 0) badges.push('<span class="m-badge active-boost">⭐ মিশন শহরে ১.৫× ভাড়া সক্রিয়</span>');
-      el.missionContent.innerHTML = `
-        <div><strong>${m.title}</strong> ${m.done ? '✅ (পূরণ হয়েছে!)' : ''}</div>
-        <div style="margin-top:3px;font-size:0.84rem;font-weight:600">${m.desc}</div>
-        <div class="mission-progress-wrap">
-          <div class="mission-progress-row">
-            <span>অগ্রগতি: ${curTxt}/${totTxt}</span>
-            <span>${rwLabel}: ₹${toBnNum(prog.reward.toLocaleString('en-IN'))}</span>
-          </div>
-          <div class="mission-progress-bar">
-            <div class="mission-progress-fill" style="transform:scaleX(${(prog.pct / 100).toFixed(3)})"></div>
-          </div>
-        </div>
-        ${badges.length ? `<div class="mission-badges">${badges.join('')}</div>` : ''}
-      `;
-      if (mode === 'local') {
-        el.missionCoverName.textContent = p.name;
-        el.missionCover.classList.remove('hidden');
-        el.missionContent.classList.add('hidden');
-      } else {
-        el.missionCover.classList.add('hidden');
-        el.missionContent.classList.remove('hidden');
-      }
-    }
   }
   el.btnExtraPanel.addEventListener('click', () => { closeTopMenu(); renderBankModal(); el.bankModal.classList.remove('hidden'); });
-  el.btnCloseBank.addEventListener('click', () => { el.missionContent.classList.add('hidden'); el.bankModal.classList.add('hidden'); });
-  el.btnMissionReveal.addEventListener('click', () => { el.missionCover.classList.add('hidden'); el.missionContent.classList.remove('hidden'); });
+  el.btnCloseBank.addEventListener('click', () => el.bankModal.classList.add('hidden'));
   el.btnLoanBorrow.addEventListener('click', () => {
     const pIdx = mode === 'online' ? myPeerIdx : game.turn;
     if (mode === 'online' && role === 'guest') sendHost({ type: 'loanBorrow' });
@@ -4220,7 +4408,7 @@
   el.btnCloseNews.addEventListener('click', () => el.newsModal.classList.add('hidden'));
   el.btnCloseInspect.addEventListener('click', () => el.inspectModal.classList.add('hidden'));
 
-  [el.inspectModal, el.propsModal, el.newsModal, el.tradeModal, el.lbModal, el.powerModal, el.bankModal, el.sellPickerModal].forEach((m) => {
+  [el.inspectModal, el.propsModal, el.missionsModal, el.newsModal, el.tradeModal, el.lbModal, el.powerModal, el.bankModal, el.sellPickerModal].forEach((m) => {
     m.addEventListener('click', (e) => { if (e.target === m) m.classList.add('hidden'); });
   });
 

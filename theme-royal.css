@@ -118,10 +118,23 @@ body {
   font-size: 1.45rem !important;
   line-height: 1 !important;
 }
+.royal-top-bar .icon-btn#btn-club-missions {
+  width: 40px !important;
+  padding: 0 !important;
+  display: grid !important;
+  place-items: center !important;
+  font-size: 1.05rem !important;
+}
 .royal-top-bar .icon-btn#btn-top-menu {
   width: 40px !important;
   padding: 0 !important;
+  display: grid !important;
+  place-items: center !important;
   font-size: 1.18rem !important;
+}
+.royal-top-bar .top-menu-badge {
+  top: -3px !important;
+  right: -3px !important;
 }
 .round-pill {
   background: rgba(228, 181, 84, 0.2) !important;
@@ -166,13 +179,38 @@ body {
   color: #fff6e2;
   text-align: center;
   box-shadow: 0 7px 16px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.25);
-  border: 1.6px solid rgba(255, 255, 255, 0.25);
-  transition: transform 0.22s ease, box-shadow 0.22s ease;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  transition: transform 0.16s ease, opacity 0.16s ease;
+  cursor: pointer;
 }
-.r-pcard.pc-0 { background: linear-gradient(180deg, #a8242e 0%, #631117 100%); border-color: #d46b73; }
-.r-pcard.pc-1 { background: linear-gradient(180deg, #2d73b3 0%, #163d66 100%); border-color: #67a4db; }
-.r-pcard.pc-2 { background: linear-gradient(180deg, #27804a 0%, #124827 100%); border-color: #5db980; }
-.r-pcard.pc-3 { background: linear-gradient(180deg, #cf832e 0%, #864811 100%); border-color: #eeb56c; }
+.r-pcard.pc-0 { background: linear-gradient(180deg, #C62828 0%, #7f1414 100%); border-color: #ef9a9a; }
+.r-pcard.pc-1 { background: linear-gradient(180deg, #1565C0 0%, #0d3b75 100%); border-color: #90caf9; }
+.r-pcard.pc-2 { background: linear-gradient(180deg, #1B873F 0%, #0e5225 100%); border-color: #81c784; }
+.r-pcard.pc-3 { background: linear-gradient(180deg, #D96B00 0%, #8a4200 100%); border-color: #ffcc80; }
+.r-pcard.is-highlighted {
+  outline: 3px solid #ffffff !important;
+  outline-offset: 1px;
+  transform: translateY(-3px) scale(1.03) !important;
+  z-index: 5;
+}
+.player-card.is-highlighted {
+  outline: 3px solid var(--p-color, #1565C0) !important;
+  outline-offset: 1px;
+}
+.r-hl-pill {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #ffffff;
+  color: #1c1008;
+  font-size: 0.48rem;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 999px;
+  white-space: nowrap;
+  z-index: 6;
+}
 
 .r-pcard.active {
   border: 2px solid #f7d682 !important;
@@ -404,19 +442,30 @@ body {
 }
 .tile-price, .tile-state, .tile-bg-art { display: none !important; }
 
-/* Subtle crisp ownership marks without cluttering parchment */
+/* Strong unmistakable ownership marks (tinted background, thick border, crisp badge) */
 .tile.owned-tile {
-  box-shadow: inset 0 0 0 1.8px var(--owner-color, #7b1b22) !important;
+  box-shadow: inset 0 0 0 3px var(--owner-color, #C62828) !important;
 }
 .tile.owned-tile .owner-tint {
-  opacity: 0.14 !important;
+  opacity: 0.25 !important;
+}
+body.dark-theme .tile.owned-tile .owner-tint {
+  opacity: 0.34 !important;
 }
 .owner-badge {
-  width: 11px !important;
-  height: 11px !important;
+  width: 13px !important;
+  height: 13px !important;
   top: 1px !important;
   left: 1px !important;
-  border: 1px solid #fff !important;
+  border-radius: 50% !important;
+  border: 1.5px solid #fff !important;
+  background: var(--owner-color, #C62828) !important;
+  color: #fff !important;
+  font-size: 8px !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  display: grid !important;
+  place-items: center !important;
   overflow: hidden;
   z-index: 4 !important;
 }
@@ -425,10 +474,41 @@ body {
 .tile.side-top.has-houses .owner-badge { bottom: 11px !important; }
 .tile.side-left .owner-badge   { top: auto !important; bottom: 1px !important; left: 1px !important; }
 .tile.side-right .owner-badge  { top: auto !important; bottom: 1px !important; right: 1px !important; left: auto !important; }
-.owner-badge img { width: 8px; height: 8px; display: block; }
 .tile .owner-bar { display: none !important; }
 
-/* Tokens on board: compact 2x2 grid anchored at bottom so tile names stay ALWAYS visible! */
+/* Player Highlight Mode & "আমি কোথায়" Spotlight (GPU opacity/transform only!) */
+.board.hl-mode .tile.tile-dim {
+  opacity: 0.28 !important;
+}
+.tile.tile-hl {
+  opacity: 1 !important;
+  z-index: 7 !important;
+  box-shadow: inset 0 0 0 3.5px var(--hl-color, #ffe08a), 0 0 0 2px rgba(255, 255, 255, 0.9) !important;
+}
+.tile.loc-spotlight {
+  opacity: 1 !important;
+  z-index: 12 !important;
+  box-shadow: inset 0 0 0 3.5px #ffca28, 0 0 0 3px #ffffff !important;
+}
+.tile.active-tile {
+  z-index: 8;
+}
+.tile.active-tile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2.5px solid #ffd54f;
+  background: rgba(255, 213, 79, 0.16);
+  pointer-events: none;
+  z-index: 3;
+  animation: tileGlowPulse 1.15s ease-in-out infinite;
+}
+@keyframes tileGlowPulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+
+/* Larger pin-style tokens with white ring (compact 2x2 grid so tile names stay readable!) */
 .token-slot,
 .token-slot.crowded,
 .corner-tile .token-slot,
@@ -438,15 +518,15 @@ body {
   top: auto !important;
   bottom: 1px !important;
   display: grid !important;
-  grid-template-columns: repeat(2, 10px) !important;
-  grid-auto-rows: 10px !important;
+  grid-template-columns: repeat(2, 13.5px) !important;
+  grid-auto-rows: 13.5px !important;
   justify-content: center !important;
   align-content: end !important;
   justify-items: center !important;
   align-items: center !important;
   gap: 1px !important;
   padding: 0 !important;
-  z-index: 6 !important;
+  z-index: 9 !important;
   pointer-events: none !important;
 }
 .tile.side-top .token-slot,
@@ -475,39 +555,59 @@ body {
 }
 .corner-tile .token-slot,
 .corner-tile .token-slot.crowded {
-  grid-template-columns: repeat(2, 12px) !important;
-  grid-auto-rows: 12px !important;
-  gap: 1px 2px !important;
+  grid-template-columns: repeat(2, 15.5px) !important;
+  grid-auto-rows: 15.5px !important;
+  gap: 1.5px 2px !important;
   bottom: 2px !important;
 }
 .token,
 .token-slot.crowded .token,
 .corner-tile .token-slot.crowded .token {
-  width: 10px !important;
-  height: 10px !important;
-  border-radius: 50% !important;
-  border: 1.2px solid #fff !important;
-  background: #fff !important;
-  padding: 0.5px !important;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.55) !important;
+  width: 13px !important;
+  height: 13px !important;
+  border-radius: 50% 50% 50% 0 !important;
+  transform: rotate(-45deg);
+  border: 2px solid #ffffff !important;
+  background: var(--tok-color, #C62828) !important;
+  padding: 0 !important;
+  display: grid !important;
+  place-items: center !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.7) !important;
   animation: none !important;
+}
+.token .pin-num {
+  transform: rotate(45deg);
+  color: #ffffff;
+  font-size: 7.5px;
+  font-weight: 800;
+  line-height: 1;
+  display: block;
 }
 .corner-tile .token,
 .corner-tile .token-slot.crowded .token {
-  width: 12px !important;
-  height: 12px !important;
+  width: 15px !important;
+  height: 15px !important;
 }
-.token img { width: 100%; height: 100%; display: block; }
+.corner-tile .token .pin-num {
+  font-size: 8.5px;
+}
+.token.tok-hl {
+  transform: rotate(-45deg) scale(1.24) !important;
+  z-index: 14 !important;
+  border-color: #fff3b0 !important;
+}
 .token.is-turn,
 .token-slot.crowded .token.is-turn,
 .corner-tile .token-slot.crowded .token.is-turn {
-  width: 11.5px !important;
-  height: 11.5px !important;
+  width: 14.5px !important;
+  height: 14.5px !important;
   border-color: #ffe28a !important;
-  transform: none !important;
-  box-shadow: 0 0 0 1.4px rgba(255, 213, 79, 0.95), 0 1px 4px rgba(0, 0, 0, 0.65) !important;
-  animation: none !important;
-  z-index: 8 !important;
+  z-index: 13 !important;
+  animation: pinTurnPulse 0.9s ease-in-out infinite !important;
+}
+@keyframes pinTurnPulse {
+  0%, 100% { transform: rotate(-45deg) scale(1); }
+  50% { transform: rotate(-45deg) scale(1.22); }
 }
 .token.is-turn::before {
   display: none !important;
@@ -788,7 +888,7 @@ body {
   opacity: 0.85 !important;
 }
 
-/* Position toast neatly at the very top so modals & board center stay unobstructed */
+/* Position toast neatly above the bottom dock on mobile so top bar & move-banner stay unobstructed */
 .toast {
   top: 6px !important;
   bottom: auto !important;
@@ -798,6 +898,22 @@ body {
   font-size: 0.72rem !important;
   padding: 4px 11px !important;
   pointer-events: none !important;
+}
+@media (max-width: 920px) {
+  .toast {
+    top: auto !important;
+    bottom: 78px !important;
+    max-width: calc(100vw - 20px) !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  .royal-top-bar .badge-pill {
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+    padding: 2px 5px !important;
+    font-size: 0.6rem !important;
+  }
 }
 
 /* ====== Mobile Exact Proportions (360×640 & 412×915 Safe!) ====== */
